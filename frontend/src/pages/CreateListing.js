@@ -166,71 +166,71 @@ export default function CreateListing({ user }) {
         </div>
       </div>
 
-      <div className=\"container max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8\">
+      <div className="container max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Step Indicator */}
-        <div className=\"mb-8\" data-testid=\"listing-stepper\">
-          <div className=\"flex items-center justify-between mb-2\">
+        <div className="mb-8" data-testid="listing-stepper">
+          <div className="flex items-center justify-between mb-2">
             {['Upload', 'Details', 'Analyze', 'Review', 'Post'].map((label, idx) => (
-              <div key={idx} className=\"flex-1 text-center\">
+              <div key={idx} className="flex-1 text-center">
                 <div className={`w-8 h-8 rounded-full mx-auto flex items-center justify-center text-sm font-semibold ${
                   step > idx + 1 ? 'bg-primary text-white' :
                   step === idx + 1 ? 'bg-primary text-white' :
                   'bg-slate-200 text-slate-500'
                 }`}>
-                  {step > idx + 1 ? <Check className=\"w-4 h-4\" /> : idx + 1}
+                  {step > idx + 1 ? <Check className="w-4 h-4" /> : idx + 1}
                 </div>
-                <p className=\"text-xs mt-1 hidden sm:block\">{label}</p>
+                <p className="text-xs mt-1 hidden sm:block">{label}</p>
               </div>
             ))}
           </div>
-          <Progress value={(step / 5) * 100} className=\"h-1\" />
+          <Progress value={(step / 5) * 100} className="h-1" />
         </div>
 
         {/* Step 1: Upload */}
         {step === 1 && (
-          <Card className=\"rounded-2xl border-slate-200/70\">
+          <Card className="rounded-2xl border-slate-200/70">
             <CardHeader>
               <CardTitle>Upload Photos</CardTitle>
-              <p className=\"text-sm text-muted-foreground\">Take or select 2-6 product photos</p>
+              <p className="text-sm text-muted-foreground">Take or select 2-6 product photos</p>
             </CardHeader>
-            <CardContent className=\"space-y-4\">
-              <div className=\"border-2 border-dashed border-slate-300 rounded-xl p-8 text-center\">
-                <Upload className=\"w-12 h-12 mx-auto mb-3 text-muted-foreground\" />
-                <Label htmlFor=\"photo-upload\" className=\"cursor-pointer\">
-                  <span className=\"text-primary font-semibold\">Click to upload</span>
-                  <span className=\"text-muted-foreground\"> or drag and drop</span>
+            <CardContent className="space-y-4">
+              <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center">
+                <Upload className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+                <Label htmlFor="photo-upload" className="cursor-pointer">
+                  <span className="text-primary font-semibold">Click to upload</span>
+                  <span className="text-muted-foreground"> or drag and drop</span>
                   <Input
-                    id=\"photo-upload\"
-                    data-testid=\"listing-photo-file-input\"
-                    type=\"file\"
-                    accept=\"image/*\"
+                    id="photo-upload"
+                    data-testid="listing-photo-file-input"
+                    type="file"
+                    accept="image/*"
                     multiple
-                    className=\"hidden\"
+                    className="hidden"
                     onChange={handleImageUpload}
                   />
                 </Label>
-                <p className=\"text-xs text-muted-foreground mt-2\">PNG, JPG up to 10MB (2-6 images)</p>
+                <p className="text-xs text-muted-foreground mt-2">PNG, JPG up to 10MB (2-6 images)</p>
               </div>
 
               {images.length > 0 && (
-                <div className=\"grid grid-cols-3 gap-3\">
+                <div className="grid grid-cols-3 gap-3">
                   {images.map((img, idx) => (
-                    <div key={idx} className=\"relative\" data-testid=\"listing-photo-thumbnail\">
+                    <div key={idx} className="relative" data-testid="listing-photo-thumbnail">
                       <img
                         src={URL.createObjectURL(img)}
                         alt={`Product ${idx + 1}`}
-                        className=\"w-full aspect-square object-cover rounded-xl border border-slate-200\"
+                        className="w-full aspect-square object-cover rounded-xl border border-slate-200"
                       />
                       <Button
-                        size=\"sm\"
-                        variant=\"destructive\"
-                        className=\"absolute top-1 right-1 h-6 w-6 p-0 rounded-full\"
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-1 right-1 h-6 w-6 p-0 rounded-full"
                         onClick={() => handleRemoveImage(idx)}
-                        data-testid=\"listing-photo-remove-button\"
+                        data-testid="listing-photo-remove-button"
                       >
-                        <X className=\"w-3 h-3\" />
+                        <X className="w-3 h-3" />
                       </Button>
-                      <Badge className=\"absolute bottom-1 left-1 text-xs\">{idx + 1}</Badge>
+                      <Badge className="absolute bottom-1 left-1 text-xs">{idx + 1}</Badge>
                     </div>
                   ))}
                 </div>
@@ -239,7 +239,7 @@ export default function CreateListing({ user }) {
               <Button
                 onClick={handleUploadSubmit}
                 disabled={images.length < 2 || images.length > 6}
-                className=\"w-full min-h-11\"
+                className="w-full min-h-11"
               >
                 Continue
               </Button>
@@ -249,16 +249,16 @@ export default function CreateListing({ user }) {
 
         {/* Step 2: Details */}
         {step === 2 && (
-          <Card className=\"rounded-2xl border-slate-200/70\">
+          <Card className="rounded-2xl border-slate-200/70">
             <CardHeader>
               <CardTitle>Product Details</CardTitle>
-              <p className=\"text-sm text-muted-foreground\">Add condition and notes</p>
+              <p className="text-sm text-muted-foreground">Add condition and notes</p>
             </CardHeader>
-            <CardContent className=\"space-y-4\">
+            <CardContent className="space-y-4">
               <div>
-                <Label htmlFor=\"condition\">Condition</Label>
+                <Label htmlFor="condition">Condition</Label>
                 <Select value={condition} onValueChange={setCondition}>
-                  <SelectTrigger data-testid=\"listing-condition-select\">
+                  <SelectTrigger data-testid="listing-condition-select">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -272,21 +272,21 @@ export default function CreateListing({ user }) {
               </div>
 
               <div>
-                <Label htmlFor=\"notes\">Additional Notes (Optional)</Label>
+                <Label htmlFor="notes">Additional Notes (Optional)</Label>
                 <Textarea
-                  id=\"notes\"
-                  data-testid=\"listing-notes-textarea\"
+                  id="notes"
+                  data-testid="listing-notes-textarea"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder=\"Brand, model, size, defects, etc.\"
+                  placeholder="Brand, model, size, defects, etc."
                   rows={4}
                 />
               </div>
 
               <Button
                 onClick={handleAnalyze}
-                className=\"w-full min-h-11\"
-                data-testid=\"listing-analyze-button\"
+                className="w-full min-h-11"
+                data-testid="listing-analyze-button"
               >
                 Analyze with AI
               </Button>
@@ -296,17 +296,17 @@ export default function CreateListing({ user }) {
 
         {/* Step 3: Processing */}
         {step === 3 && (
-          <Card className=\"rounded-2xl border-slate-200/70\" data-testid=\"analysis-processing-screen\">
-            <CardContent className=\"py-12\">
-              <div className=\"text-center space-y-6\">
-                <Loader2 className=\"w-16 h-16 mx-auto animate-spin text-primary\" />
+          <Card className="rounded-2xl border-slate-200/70" data-testid="analysis-processing-screen">
+            <CardContent className="py-12">
+              <div className="text-center space-y-6">
+                <Loader2 className="w-16 h-16 mx-auto animate-spin text-primary" />
                 <div>
-                  <h3 className=\"text-xl font-semibold mb-2\">Analyzing Your Product</h3>
-                  <p className=\"text-muted-foreground\">{processingStep}</p>
+                  <h3 className="text-xl font-semibold mb-2">Analyzing Your Product</h3>
+                  <p className="text-muted-foreground">{processingStep}</p>
                 </div>
-                <div className=\"max-w-sm mx-auto\">
-                  <Progress value={progress} className=\"h-2\" />
-                  <p className=\"text-sm text-muted-foreground mt-2\">{progress}%</p>
+                <div className="max-w-sm mx-auto">
+                  <Progress value={progress} className="h-2" />
+                  <p className="text-sm text-muted-foreground mt-2">{progress}%</p>
                 </div>
               </div>
             </CardContent>
@@ -315,29 +315,29 @@ export default function CreateListing({ user }) {
 
         {/* Step 4: Review */}
         {step === 4 && analysis && (
-          <div className=\"space-y-6\">
-            <Card className=\"rounded-2xl border-slate-200/70\">
+          <div className="space-y-6">
+            <Card className="rounded-2xl border-slate-200/70">
               <CardHeader>
                 <CardTitle>Review & Edit</CardTitle>
               </CardHeader>
-              <CardContent className=\"space-y-4\">
+              <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor=\"title\">Title</Label>
+                  <Label htmlFor="title">Title</Label>
                   <Input
-                    id=\"title\"
-                    data-testid=\"listing-title-input\"
+                    id="title"
+                    data-testid="listing-title-input"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     maxLength={80}
                   />
-                  <p className=\"text-xs text-muted-foreground mt-1\">{title.length}/80</p>
+                  <p className="text-xs text-muted-foreground mt-1">{title.length}/80</p>
                 </div>
 
                 <div>
-                  <Label htmlFor=\"description\">Description</Label>
+                  <Label htmlFor="description">Description</Label>
                   <Textarea
-                    id=\"description\"
-                    data-testid=\"listing-description-textarea\"
+                    id="description"
+                    data-testid="listing-description-textarea"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={6}
@@ -345,12 +345,12 @@ export default function CreateListing({ user }) {
                 </div>
 
                 <div>
-                  <Label htmlFor=\"price\">Price ($)</Label>
+                  <Label htmlFor="price">Price ($)</Label>
                   <Input
-                    id=\"price\"
-                    data-testid=\"listing-price-input\"
-                    type=\"number\"
-                    step=\"0.01\"
+                    id="price"
+                    data-testid="listing-price-input"
+                    type="number"
+                    step="0.01"
                     value={price}
                     onChange={(e) => setPrice(parseFloat(e.target.value))}
                   />
@@ -359,54 +359,54 @@ export default function CreateListing({ user }) {
             </Card>
 
             {/* Images */}
-            <Card className=\"rounded-2xl border-slate-200/70\">
+            <Card className="rounded-2xl border-slate-200/70">
               <CardHeader>
                 <CardTitle>Photos</CardTitle>
               </CardHeader>
               <CardContent>
-                <Tabs defaultValue=\"processed\" data-testid=\"results-image-tabs\">
-                  <TabsList className=\"w-full\">
-                    <TabsTrigger value=\"processed\" className=\"flex-1\">Background Removed</TabsTrigger>
-                    <TabsTrigger value=\"original\" className=\"flex-1\">Original</TabsTrigger>
+                <Tabs defaultValue="processed" data-testid="results-image-tabs">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="processed" className="flex-1">Background Removed</TabsTrigger>
+                    <TabsTrigger value="original" className="flex-1">Original</TabsTrigger>
                   </TabsList>
-                  <TabsContent value=\"processed\" className=\"space-y-3\">
-                    <div className=\"grid grid-cols-2 sm:grid-cols-3 gap-3\">
+                  <TabsContent value="processed" className="space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {analysis.processed_images.map((img, idx) => (
                         <img
                           key={idx}
                           src={`${process.env.REACT_APP_BACKEND_URL}${img}`}
                           alt={`Processed ${idx + 1}`}
-                          className=\"w-full aspect-square object-cover rounded-xl border border-slate-200\"
+                          className="w-full aspect-square object-cover rounded-xl border border-slate-200"
                         />
                       ))}
                     </div>
                     <Button
-                      variant={useProcessed ? \"default\" : \"outline\"}
+                      variant={useProcessed ? "default" : "outline"}
                       onClick={() => setUseProcessed(true)}
-                      className=\"w-full\"
-                      data-testid=\"results-use-processed-images-toggle\"
+                      className="w-full"
+                      data-testid="results-use-processed-images-toggle"
                     >
-                      {useProcessed && <Check className=\"w-4 h-4 mr-2\" />}
+                      {useProcessed && <Check className="w-4 h-4 mr-2" />}
                       Use These Photos
                     </Button>
                   </TabsContent>
-                  <TabsContent value=\"original\" className=\"space-y-3\">
-                    <div className=\"grid grid-cols-2 sm:grid-cols-3 gap-3\">
+                  <TabsContent value="original" className="space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {analysis.original_images.map((img, idx) => (
                         <img
                           key={idx}
                           src={`${process.env.REACT_APP_BACKEND_URL}${img}`}
                           alt={`Original ${idx + 1}`}
-                          className=\"w-full aspect-square object-cover rounded-xl border border-slate-200\"
+                          className="w-full aspect-square object-cover rounded-xl border border-slate-200"
                         />
                       ))}
                     </div>
                     <Button
-                      variant={!useProcessed ? \"default\" : \"outline\"}
+                      variant={!useProcessed ? "default" : "outline"}
                       onClick={() => setUseProcessed(false)}
-                      className=\"w-full\"
+                      className="w-full"
                     >
-                      {!useProcessed && <Check className=\"w-4 h-4 mr-2\" />}
+                      {!useProcessed && <Check className="w-4 h-4 mr-2" />}
                       Use These Photos
                     </Button>
                   </TabsContent>
@@ -415,18 +415,18 @@ export default function CreateListing({ user }) {
             </Card>
 
             {/* Pricing */}
-            <Card className=\"rounded-2xl border-slate-200/70\">
+            <Card className="rounded-2xl border-slate-200/70">
               <CardHeader>
                 <CardTitle>Pricing Research</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className=\"text-center mb-4\">
-                  <Badge className=\"mb-2 bg-amber-500 text-white\">Recommended</Badge>
-                  <div className=\"text-3xl font-bold text-slate-900\">
+                <div className="text-center mb-4">
+                  <Badge className="mb-2 bg-amber-500 text-white">Recommended</Badge>
+                  <div className="text-3xl font-bold text-slate-900">
                     ${analysis.pricing_data.recommended_price}
                   </div>
                   {analysis.pricing_data.min_price && (
-                    <p className=\"text-sm text-muted-foreground mt-1\">
+                    <p className="text-sm text-muted-foreground mt-1">
                       Range: ${analysis.pricing_data.min_price} - ${analysis.pricing_data.max_price}
                     </p>
                   )}
@@ -437,9 +437,9 @@ export default function CreateListing({ user }) {
             <Button
               onClick={handlePublish}
               disabled={publishing}
-              className=\"w-full min-h-11 text-lg\"
+              className="w-full min-h-11 text-lg"
             >
-              {publishing ? <Loader2 className=\"w-4 h-4 mr-2 animate-spin\" /> : null}
+              {publishing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
               Post to eBay
             </Button>
           </div>
@@ -447,22 +447,22 @@ export default function CreateListing({ user }) {
 
         {/* Step 5: Success */}
         {step === 5 && (
-          <Card className=\"rounded-2xl border-slate-200/70\">
-            <CardContent className=\"py-12\">
-              <div className=\"text-center space-y-6\" data-testid=\"post-success-message\">
-                <div className=\"w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto\">
-                  <Check className=\"w-8 h-8 text-green-600\" />
+          <Card className="rounded-2xl border-slate-200/70">
+            <CardContent className="py-12">
+              <div className="text-center space-y-6" data-testid="post-success-message">
+                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
+                  <Check className="w-8 h-8 text-green-600" />
                 </div>
                 <div>
-                  <h3 className=\"text-2xl font-bold mb-2\">Listed on eBay!</h3>
-                  <p className=\"text-muted-foreground\">Your product is now live</p>
+                  <h3 className="text-2xl font-bold mb-2">Listed on eBay!</h3>
+                  <p className="text-muted-foreground">Your product is now live</p>
                 </div>
-                <div className=\"space-y-3\">
+                <div className="space-y-3">
                   <Button
-                    variant=\"outline\"
+                    variant="outline"
                     onClick={() => window.open(listingUrl, '_blank')}
-                    className=\"w-full\"
-                    data-testid=\"ebay-listing-link\"
+                    className="w-full"
+                    data-testid="ebay-listing-link"
                   >
                     View on eBay
                   </Button>
@@ -473,8 +473,8 @@ export default function CreateListing({ user }) {
                       setJobId(null);
                       setAnalysis(null);
                     }}
-                    className=\"w-full\"
-                    data-testid=\"create-another-listing-button\"
+                    className="w-full"
+                    data-testid="create-another-listing-button"
                   >
                     Create Another Listing
                   </Button>
