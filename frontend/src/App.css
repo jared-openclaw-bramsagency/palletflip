@@ -1,34 +1,17 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+.hero-wash {
+  background: radial-gradient(60% 50% at 20% 0%, rgba(15, 138, 138, 0.16) 0%, rgba(15, 138, 138, 0.00) 60%),
+              radial-gradient(40% 30% at 85% 15%, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.00) 60%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.soft-shadow {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.lift-shadow {
+  box-shadow: 0 14px 45px rgba(15, 23, 42, 0.10);
 }
 
-.App-link {
-    color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Remove default CRA styles */
+.App {
+  min-height: 100vh;
 }
