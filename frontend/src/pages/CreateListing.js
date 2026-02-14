@@ -153,16 +153,16 @@ export default function CreateListing({ user }) {
   };
 
   return (
-    <div className=\"min-h-screen bg-background pb-20\">
+    <div className="min-h-screen bg-background pb-20">
       {/* Top Bar */}
-      <div className=\"sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200/60\">
-        <div className=\"container max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between\">
-          <Button variant=\"ghost\" size=\"sm\" onClick={() => navigate('/dashboard')}>
-            <ArrowLeft className=\"w-4 h-4 mr-2\" />
+      <div className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200/60">
+        <div className="container max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
             Back
           </Button>
-          <h2 className=\"text-lg font-semibold\">Create Listing</h2>
-          <div className=\"w-20\"></div>
+          <h2 className="text-lg font-semibold">Create Listing</h2>
+          <div className="w-20"></div>
         </div>
       </div>
 
