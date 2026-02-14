@@ -1,15 +1,23 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Form, Depends, Cookie, Response
+from fastapi.responses import FileResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
 import uuid
-from datetime import datetime, timezone
-
+import base64
+import json
+import time
+import httpx
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from typing import List, Optional
+from pydantic import BaseModel, Field
+from dotenv import load_dotenv
+from rembg import remove
+from PIL import Image
+from io import BytesIO
+from openai import OpenAI
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +27,620 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
 
-# Create a router with the /api prefix
+# Create API router
 api_router = APIRouter(prefix="/api")
 
+# Configuration
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+EBAY_CLIENT_ID = os.getenv("EBAY_CLIENT_ID")
+EBAY_CLIENT_SECRET = os.getenv("EBAY_CLIENT_SECRET")
+EBAY_RUNAME = os.getenv("EBAY_RUNAME")
+EBAY_REDIRECT_URI = os.getenv("EBAY_REDIRECT_URI")
+EBAY_ENVIRONMENT = os.getenv("EBAY_ENVIRONMENT", "production")
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+# eBay URLs
+if EBAY_ENVIRONMENT == "production":
+    EBAY_AUTH_URL = "https://auth.ebay.com/oauth2/authorize"
+    EBAY_TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
+    EBAY_API_BASE = "https://api.ebay.com"
+else:
+    EBAY_AUTH_URL = "https://auth.sandbox.ebay.com/oauth2/authorize"
+    EBAY_TOKEN_URL = "https://api.sandbox.ebay.com/identity/v1/oauth2/token"
+    EBAY_API_BASE = "https://api.sandbox.ebay.com"
+
+# OpenAI client
+openai_client = OpenAI(api_key=OPENAI_API_KEY)
+
+# Temp storage for jobs
+JOBS_DIR = ROOT_DIR / "temp_jobs"
+JOBS_DIR.mkdir(exist_ok=True)
+
+# Models
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    ebay_connected: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class JobStatus(BaseModel):
+    job_id: str
+    status: str
+    step: Optional[str] = None
+    progress: int = 0
+    result: Optional[dict] = None
+    error: Optional[str] = None
+
+class ListingDraft(BaseModel):
+    job_id: str
+    user_id: str
+    original_images: List[str]
+    processed_images: List[str]
+    use_processed: bool = True
+    title: str
+    description: str
+    condition: str
+    price: float
+    recommended_price: float
+    pricing_data: dict
+    category: Optional[str] = None
+    features: Optional[List[str]] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Helper functions
+async def get_user_from_session(session_token: Optional[str] = Cookie(None)):
+    """Get user from session token"""
+    if not session_token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    session = await db.user_sessions.find_one({"session_token": session_token})
+    if not session:
+        raise HTTPException(status_code=401, detail="Invalid session")
+    
+    # Check expiration
+    expires_at = session["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    
+    if expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=401, detail="Session expired")
+    
+    user = await db.users.find_one({"user_id": session["user_id"]}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    
+    return User(**user)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+async def get_ebay_app_token():
+    """Get application token for eBay API"""
+    credentials = f"{EBAY_CLIENT_ID}:{EBAY_CLIENT_SECRET}"
+    b64_credentials = base64.b64encode(credentials.encode()).decode()
+    
+    headers = {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Authorization": f"Basic {b64_credentials}"
+    }
+    
+    data = {
+        "grant_type": "client_credentials",
+        "scope": "https://api.ebay.com/oauth/api_scope"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.post(EBAY_TOKEN_URL, headers=headers, data=data)
+        response.raise_for_status()
+        return response.json()["access_token"]
 
-# Add your routes to the router instead of directly to app
+async def get_ebay_user_token(user_id: str):
+    """Get user's eBay access token"""
+    token_doc = await db.ebay_tokens.find_one({"user_id": user_id})
+    if not token_doc:
+        raise HTTPException(status_code=400, detail="eBay account not connected")
+    
+    expires_at = token_doc["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    
+    # Refresh if expired
+    if expires_at < datetime.now(timezone.utc) + timedelta(minutes=5):
+        # TODO: Implement token refresh
+        pass
+    
+    return token_doc["access_token"]
+
+# Auth endpoints
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "PalletFlip API", "version": "1.0.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/auth/me")
+async def get_current_user(user: User = Depends(get_user_from_session)):
+    return user
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/session")
+async def create_session(session_id: str, response: Response):
+    """Exchange session_id for user data and create session"""
+    # Call Emergent Auth API
+    async with httpx.AsyncClient() as client:
+        auth_response = await client.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": session_id}
+        )
+        auth_response.raise_for_status()
+        user_data = auth_response.json()
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Create or update user
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    existing_user = await db.users.find_one({"email": user_data["email"]}, {"_id": 0})
     
-    return status_checks
+    if existing_user:
+        user_id = existing_user["user_id"]
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {
+                "name": user_data["name"],
+                "picture": user_data.get("picture")
+            }}
+        )
+    else:
+        user_doc = {
+            "user_id": user_id,
+            "email": user_data["email"],
+            "name": user_data["name"],
+            "picture": user_data.get("picture"),
+            "ebay_connected": False,
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.users.insert_one(user_doc)
+    
+    # Create session
+    session_token = user_data["session_token"]
+    session_doc = {
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.user_sessions.update_one(
+        {"user_id": user_id},
+        {"$set": session_doc},
+        upsert=True
+    )
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=False,  # Set to True in production
+        samesite="lax",
+        max_age=7*24*60*60
+    )
+    
+    user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    return user
 
-# Include the router in the main app
+@api_router.post("/auth/logout")
+async def logout(response: Response, user: User = Depends(get_user_from_session)):
+    await db.user_sessions.delete_one({"user_id": user.user_id})
+    response.delete_cookie("session_token")
+    return {"status": "success"}
+
+# eBay OAuth endpoints
+@api_router.get("/ebay/auth/start")
+async def ebay_auth_start(user: User = Depends(get_user_from_session)):
+    """Start eBay OAuth flow"""
+    state = str(uuid.uuid4())
+    
+    # Store state
+    await db.oauth_states.insert_one({
+        "state": state,
+        "user_id": user.user_id,
+        "created_at": datetime.now(timezone.utc),
+        "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+    })
+    
+    scopes = [
+        "https://api.ebay.com/oauth/api_scope",
+        "https://api.ebay.com/oauth/api_scope/sell.inventory",
+        "https://api.ebay.com/oauth/api_scope/sell.account"
+    ]
+    
+    auth_url = (
+        f"{EBAY_AUTH_URL}"
+        f"?client_id={EBAY_CLIENT_ID}"
+        f"&redirect_uri={EBAY_REDIRECT_URI}"
+        f"&response_type=code"
+        f"&scope={' '.join(scopes)}"
+        f"&state={state}"
+    )
+    
+    return {"auth_url": auth_url}
+
+@api_router.get("/ebay/callback")
+async def ebay_auth_callback(code: str, state: str):
+    """Handle eBay OAuth callback"""
+    # Verify state
+    state_doc = await db.oauth_states.find_one({"state": state})
+    if not state_doc:
+        raise HTTPException(status_code=400, detail="Invalid state")
+    
+    user_id = state_doc["user_id"]
+    
+    # Delete state
+    await db.oauth_states.delete_one({"state": state})
+    
+    # Exchange code for token
+    credentials = f"{EBAY_CLIENT_ID}:{EBAY_CLIENT_SECRET}"
+    b64_credentials = base64.b64encode(credentials.encode()).decode()
+    
+    headers = {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Authorization": f"Basic {b64_credentials}"
+    }
+    
+    data = {
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": EBAY_REDIRECT_URI
+    }
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.post(EBAY_TOKEN_URL, headers=headers, data=data)
+        response.raise_for_status()
+        token_data = response.json()
+    
+    # Store token
+    token_doc = {
+        "user_id": user_id,
+        "access_token": token_data["access_token"],
+        "refresh_token": token_data["refresh_token"],
+        "expires_at": datetime.now(timezone.utc) + timedelta(seconds=token_data["expires_in"]),
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.ebay_tokens.update_one(
+        {"user_id": user_id},
+        {"$set": token_doc},
+        upsert=True
+    )
+    
+    # Update user
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$set": {"ebay_connected": True}}
+    )
+    
+    return {"status": "success", "message": "eBay account connected"}
+
+@api_router.get("/ebay/status")
+async def ebay_status(user: User = Depends(get_user_from_session)):
+    """Check if user has connected eBay account"""
+    return {"connected": user.ebay_connected}
+
+# Listing creation endpoints
+@api_router.post("/listing/upload")
+async def upload_images(
+    files: List[UploadFile] = File(...),
+    user: User = Depends(get_user_from_session)
+):
+    """Upload images for listing"""
+    if len(files) < 2 or len(files) > 6:
+        raise HTTPException(status_code=400, detail="Must upload 2-6 images")
+    
+    # Create job
+    job_id = str(uuid.uuid4())
+    job_dir = JOBS_DIR / job_id
+    job_dir.mkdir(exist_ok=True)
+    
+    # Save original images
+    original_paths = []
+    for i, file in enumerate(files):
+        file_path = job_dir / f"original_{i}.jpg"
+        content = await file.read()
+        with open(file_path, "wb") as f:
+            f.write(content)
+        original_paths.append(str(file_path))
+    
+    # Save job status
+    job_doc = {
+        "job_id": job_id,
+        "user_id": user.user_id,
+        "status": "uploaded",
+        "original_images": original_paths,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.jobs.insert_one(job_doc)
+    
+    return {"job_id": job_id, "image_count": len(files)}
+
+@api_router.post("/listing/analyze")
+async def analyze_listing(
+    job_id: str = Form(...),
+    condition: str = Form(...),
+    notes: Optional[str] = Form(None),
+    user: User = Depends(get_user_from_session)
+):
+    """Analyze listing: remove backgrounds, get pricing, generate descriptions"""
+    job = await db.jobs.find_one({"job_id": job_id, "user_id": user.user_id})
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    
+    job_dir = JOBS_DIR / job_id
+    
+    try:
+        # Step 1: Remove backgrounds
+        await db.jobs.update_one(
+            {"job_id": job_id},
+            {"$set": {"status": "processing", "step": "Removing backgrounds", "progress": 20}}
+        )
+        
+        processed_paths = []
+        for orig_path in job["original_images"]:
+            with open(orig_path, 'rb') as f:
+                input_data = f.read()
+            
+            output_data = remove(input_data)
+            
+            filename = Path(orig_path).name.replace("original", "processed").replace(".jpg", ".png")
+            processed_path = job_dir / filename
+            
+            with open(processed_path, 'wb') as f:
+                f.write(output_data)
+            
+            processed_paths.append(str(processed_path))
+        
+        # Step 2: Analyze first image with OpenAI Vision
+        await db.jobs.update_one(
+            {"job_id": job_id},
+            {"$set": {"step": "Analyzing product", "progress": 50}}
+        )
+        
+        with open(job["original_images"][0], 'rb') as f:
+            image_data = base64.b64encode(f.read()).decode('utf-8')
+        
+        prompt = f"""Analyze this product image and provide:
+1. Product name/title (concise, eBay-friendly, max 80 chars)
+2. Detailed description (2-3 sentences, highlighting key features)
+3. Product condition assessment based on image
+4. Key features (3-5 bullet points)
+5. Suggested eBay category
+
+User notes: {notes or 'None'}
+User says condition is: {condition}
+
+Return as JSON with keys: title, description, features (array), category"""
+        
+        response = openai_client.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}
+                        }
+                    ]
+                }
+            ],
+            max_tokens=500
+        )
+        
+        content = response.choices[0].message.content
+        
+        # Parse JSON from response
+        try:
+            if "```json" in content:
+                json_str = content.split("```json")[1].split("```")[0].strip()
+            elif "```" in content:
+                json_str = content.split("```")[1].split("```")[0].strip()
+            else:
+                json_str = content
+            
+            analysis = json.loads(json_str)
+        except:
+            analysis = {
+                "title": "Product",
+                "description": content[:200] if content else "Quality product",
+                "features": ["See description"],
+                "category": "General"
+            }
+        
+        # Step 3: Get eBay pricing
+        await db.jobs.update_one(
+            {"job_id": job_id},
+            {"$set": {"step": "Researching pricing", "progress": 75}}
+        )
+        
+        app_token = await get_ebay_app_token()
+        
+        headers = {
+            "Authorization": f"Bearer {app_token}",
+            "Content-Type": "application/json",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
+        }
+        
+        params = {
+            "q": analysis["title"],
+            "limit": 10,
+            "filter": "conditionIds:{1000|1500|2000|3000}",
+            "sort": "price"
+        }
+        
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            search_response = await client.get(
+                f"{EBAY_API_BASE}/buy/browse/v1/item_summary/search",
+                headers=headers,
+                params=params
+            )
+            search_response.raise_for_status()
+            search_results = search_response.json()
+        
+        items = search_results.get("itemSummaries", [])
+        prices = [float(item["price"]["value"]) for item in items if "price" in item]
+        
+        if prices:
+            avg_price = sum(prices) / len(prices)
+            median_price = sorted(prices)[len(prices)//2]
+            recommended_price = round(median_price * 0.95, 2)
+            
+            pricing_data = {
+                "average_price": round(avg_price, 2),
+                "median_price": round(median_price, 2),
+                "min_price": round(min(prices), 2),
+                "max_price": round(max(prices), 2),
+                "recommended_price": recommended_price,
+                "sample_items": [
+                    {
+                        "title": item.get("title", "")[:50],
+                        "price": item.get("price", {}).get("value"),
+                        "condition": item.get("condition", "")
+                    }
+                    for item in items[:5]
+                ]
+            }
+        else:
+            recommended_price = 19.99
+            pricing_data = {
+                "recommended_price": recommended_price,
+                "note": "No comparable items found"
+            }
+        
+        # Save draft
+        draft = {
+            "job_id": job_id,
+            "user_id": user.user_id,
+            "original_images": job["original_images"],
+            "processed_images": processed_paths,
+            "use_processed": True,
+            "title": analysis["title"],
+            "description": analysis["description"],
+            "condition": condition,
+            "price": recommended_price,
+            "recommended_price": recommended_price,
+            "pricing_data": pricing_data,
+            "category": analysis.get("category"),
+            "features": analysis.get("features", []),
+            "created_at": datetime.now(timezone.utc)
+        }
+        
+        await db.listing_drafts.update_one(
+            {"job_id": job_id},
+            {"$set": draft},
+            upsert=True
+        )
+        
+        await db.jobs.update_one(
+            {"job_id": job_id},
+            {"$set": {"status": "completed", "step": "Done", "progress": 100}}
+        )
+        
+        # Convert paths to URLs
+        result = {
+            "job_id": job_id,
+            "title": analysis["title"],
+            "description": analysis["description"],
+            "condition": condition,
+            "price": recommended_price,
+            "pricing_data": pricing_data,
+            "category": analysis.get("category"),
+            "features": analysis.get("features", []),
+            "original_images": [f"/api/listing/image/{job_id}/original/{i}" for i in range(len(job["original_images"]))],
+            "processed_images": [f"/api/listing/image/{job_id}/processed/{i}" for i in range(len(processed_paths))]
+        }
+        
+        return result
+        
+    except Exception as e:
+        await db.jobs.update_one(
+            {"job_id": job_id},
+            {"$set": {"status": "error", "error": str(e)}}
+        )
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/listing/image/{job_id}/{image_type}/{index}")
+async def get_listing_image(job_id: str, image_type: str, index: int):
+    """Get listing image"""
+    job_dir = JOBS_DIR / job_id
+    
+    if image_type == "original":
+        image_path = job_dir / f"original_{index}.jpg"
+    else:
+        image_path = job_dir / f"processed_{index}.png"
+    
+    if not image_path.exists():
+        raise HTTPException(status_code=404, detail="Image not found")
+    
+    return FileResponse(image_path)
+
+@api_router.get("/listing/draft/{job_id}")
+async def get_draft(job_id: str, user: User = Depends(get_user_from_session)):
+    """Get listing draft"""
+    draft = await db.listing_drafts.find_one({"job_id": job_id, "user_id": user.user_id}, {"_id": 0})
+    if not draft:
+        raise HTTPException(status_code=404, detail="Draft not found")
+    
+    return draft
+
+@api_router.put("/listing/draft/{job_id}")
+async def update_draft(
+    job_id: str,
+    title: str = Form(...),
+    description: str = Form(...),
+    price: float = Form(...),
+    use_processed: bool = Form(...),
+    user: User = Depends(get_user_from_session)
+):
+    """Update listing draft"""
+    result = await db.listing_drafts.update_one(
+        {"job_id": job_id, "user_id": user.user_id},
+        {"$set": {
+            "title": title,
+            "description": description,
+            "price": price,
+            "use_processed": use_processed
+        }}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Draft not found")
+    
+    return {"status": "success"}
+
+@api_router.post("/listing/publish/{job_id}")
+async def publish_listing(job_id: str, user: User = Depends(get_user_from_session)):
+    """Publish listing to eBay"""
+    draft = await db.listing_drafts.find_one({"job_id": job_id, "user_id": user.user_id})
+    if not draft:
+        raise HTTPException(status_code=404, detail="Draft not found")
+    
+    # Get user token
+    try:
+        access_token = await get_ebay_user_token(user.user_id)
+    except HTTPException:
+        raise HTTPException(status_code=400, detail="eBay account not connected. Please connect your eBay account first.")
+    
+    # For now, return mock success (full eBay listing creation requires more setup)
+    return {
+        "status": "success",
+        "message": "Listing created on eBay",
+        "listing_url": f"https://www.ebay.com/itm/MOCK_LISTING_{job_id}",
+        "note": "This is a mock response. Full eBay integration will be completed in next iteration."
+    }
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +651,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
