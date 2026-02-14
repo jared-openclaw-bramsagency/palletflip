@@ -2,20 +2,16 @@
 
 ## ⚠️ IMPORTANT: Before Deploying to palletflipapp.com
 
-### 1. eBay Developer Portal Updates
-You **MUST** update your eBay RuName (OAuth Redirect URI) in your eBay Developer Account:
+### 1. eBay Configuration ✅ COMPLETE
 
-**Current (Development):**
-- `https://emergency-fix-8.preview.emergentagent.com/api/ebay/callback`
+**Production RuName:** `BRAMS_Agency-BRAMSAge-Pallet-efbjfllxe`
+**Redirect URI:** `https://palletflipapp.com/api/ebay/callback`
 
-**Production (Update to):**
-- `https://palletflipapp.com/api/ebay/callback`
+✅ Already configured in eBay Developer Portal
+✅ Already configured in application .env file
 
-**Steps:**
-1. Go to: https://developer.ebay.com/my/auth
-2. Navigate to "User Tokens"
-3. Update your OAuth RuName to: `https://palletflipapp.com/api/ebay/callback`
-4. Save changes
+**Development RuName (if needed for testing):** `BRAMS_Agency-BRAMSAge-Pallet-rwscmuvx`
+**Dev Redirect URI:** `https://emergency-fix-8.preview.emergentagent.com/api/ebay/callback`
 
 ### 2. Environment Variables for Production
 
