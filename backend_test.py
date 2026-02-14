@@ -149,7 +149,7 @@ class PalletFlipAPITester:
         self.log("Cleaning up test data...")
         
         mongo_command = f"""
-        use test_database;
+        use pallet_flip_app;
         db.users.deleteOne({{user_id: '{self.user_id}'}});
         db.user_sessions.deleteOne({{user_id: '{self.user_id}'}});
         db.jobs.deleteMany({{user_id: '{self.user_id}'}});
