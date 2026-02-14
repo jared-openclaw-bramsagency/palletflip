@@ -439,8 +439,9 @@ Return as JSON with keys: title, description, features (array), category"""
         )
         
         content = response.choices[0].message.content
-        
-        # Parse JSON from response
+        except Exception as openai_error:
+            logger.error(f\"OpenAI API error for job {job_id}: {str(openai_error)}\")
+            raise HTTPException(status_code=500, detail=f\"OpenAI API error: {str(openai_error)}\")
         try:
             if "```json" in content:
                 json_str = content.split("```json")[1].split("```")[0].strip()
