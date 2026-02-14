@@ -48,10 +48,42 @@ Mobile/Web application that streamlines the process of listing pallet flip items
 - Clean, professional-looking product photos
 - Successful eBay posting rate
 
-## Awaiting User Input
-Need clarification on:
-1. eBay Developer API credentials availability
-2. Background removal service preference
-3. Image storage method
-4. Authentication approach
-5. eBay pricing analysis method
+## Technical Decisions (User Confirmed)
+
+### 1. eBay Integration
+- User has eBay Developer API credentials (App ID, Cert ID, Dev ID)
+- Will use eBay Browse/Finding API for price research
+- Will use eBay Sell/Trading API for listing creation
+- OAuth for account linking
+
+### 2. Background Removal
+- Use **rembg** library (open-source Python, high quality, fast)
+- Good balance of quality and speed (no external API costs)
+- Processes images locally
+
+### 3. Image Storage
+- **Temporary storage** during processing (MongoDB GridFS or filesystem)
+- Upload processed images to eBay
+- Clean up after successful eBay upload
+- No long-term storage needed
+
+### 4. AI/LLM Integration
+- User has **OpenAI API key available**
+- Use OpenAI Vision for:
+  - Analyzing uploaded product images
+  - Identifying products automatically
+  - Generating product titles and descriptions
+  - Enhancing listing content
+- Model: GPT-4 Vision or GPT-5 with vision capabilities
+
+### 5. Authentication
+- **Google OAuth** for user login (primary)
+- **Apple OAuth** for iOS users (future)
+- **Facebook OAuth** for additional option (future)
+- Link Google account to eBay OAuth tokens
+- Session management with MongoDB
+
+### 6. User Flow
+Primary authentication: Google OAuth (Emergent managed)
+eBay account linking: eBay OAuth (separate flow)
+User logs in with Google → Links eBay account → Can post listings
