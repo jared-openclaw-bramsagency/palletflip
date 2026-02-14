@@ -1,0 +1,113 @@
+{
+  "timestamp": "2026-02-14T23:23:26.844478",
+  "tests": {
+    "background_removal": {
+      "success": true,
+      "message": "Processed 3 images. Avg time: 3.42s",
+      "data": {
+        "images": [
+          {
+            "original": "/app/backend/test_images/product3.jpg",
+            "processed": "/app/backend/test_images/nobg_product3.png",
+            "processing_time_sec": 4.94,
+            "size_kb": 89.21
+          },
+          {
+            "original": "/app/backend/test_images/product1.jpg",
+            "processed": "/app/backend/test_images/nobg_product1.png",
+            "processing_time_sec": 2.64,
+            "size_kb": 177.17
+          },
+          {
+            "original": "/app/backend/test_images/product2.jpg",
+            "processed": "/app/backend/test_images/nobg_product2.png",
+            "processing_time_sec": 2.68,
+            "size_kb": 71.36
+          }
+        ],
+        "average_time_sec": 3.42
+      }
+    },
+    "openai_vision": {
+      "success": true,
+      "message": "Analysis completed in 5.92s",
+      "data": {
+        "analysis": {
+          "title": "Ray-Ban Wayfarer Polarized Sunglasses",
+          "description": "Experience classic style with these Ray-Ban Wayfarer sunglasses, designed to compliment any look. The polarized lenses offer superior glare protection, while the durable frame ensures lasting comfort.",
+          "condition": "NEW",
+          "features": [
+            "Classic Wayfarer design",
+            "Polarized lenses for glare reduction",
+            "Durable black frame",
+            "UV protection"
+          ],
+          "category": "Clothing, Shoes & Accessories > Men > Men's Accessories > Sunglasses & Sunglasses Accessories"
+        },
+        "processing_time_sec": 5.92,
+        "tokens_used": 979
+      }
+    },
+    "ebay_oauth": {
+      "success": true,
+      "message": "Token obtained successfully. Expires in 7200s",
+      "data": {
+        "token_prefix": "v^1.1#i^1#I^3#r^0#f^...",
+        "expires_in_sec": 7200,
+        "scope": null
+      }
+    },
+    "ebay_pricing": {
+      "success": true,
+      "message": "Found 10 items. Recommended price: $6.62",
+      "data": {
+        "total_items_found": 10,
+        "prices_analyzed": 10,
+        "average_price": 6.9,
+        "median_price": 6.97,
+        "min_price": 6.25,
+        "max_price": 7.01,
+        "recommended_price": 6.62,
+        "sample_items": [
+          {
+            "title": "Galaxy Replacement Lenses Ray Ban RB2140 Original ",
+            "price": "6.25",
+            "condition": "New without tags"
+          },
+          {
+            "title": "Galaxy Replacement Lenses For Ray Ban RB2132 New W",
+            "price": "6.92",
+            "condition": "New without tags"
+          },
+          {
+            "title": "Galaxy Replacement Lenses Ray Ban RB2140 Original ",
+            "price": "6.97",
+            "condition": "New without tags"
+          }
+        ]
+      }
+    },
+    "ebay_listing_info": {
+      "success": true,
+      "message": "Listing creation flow documented. Will implement in Phase 2.",
+      "data": {
+        "required_oauth": "user_token",
+        "apis_needed": [
+          "Inventory API",
+          "Offer API"
+        ],
+        "endpoints": [
+          "PUT /sell/inventory/v1/inventory_item/{sku}",
+          "POST /sell/inventory/v1/offer",
+          "POST /sell/inventory/v1/offer/{offerId}/publish"
+        ]
+      }
+    }
+  },
+  "summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "duration_sec": 16.9
+  }
+}
