@@ -1,19 +1,19 @@
 [
   {
     "content": "Phase 1: POC - Test eBay API integration (pricing research + listing creation)",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 1: POC - Test background removal with rembg library",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 1: POC - Test OpenAI Vision for product analysis and description generation",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 1: POC - Create combined test script for all integrations",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 2: Backend - Set up authentication (Emergent Google OAuth)",
