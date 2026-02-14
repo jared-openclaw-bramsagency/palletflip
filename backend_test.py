@@ -236,13 +236,44 @@ class PalletFlipAPITester:
                 
                 # This might take time due to AI processing
                 self.log("Starting AI analysis (may take 30-60 seconds)...")
-                success, analyze_result = self.run_test(
-                    "AI Analysis (OpenAI + eBay + Background Removal)",
-                    "POST",
-                    "/listing/analyze",
-                    200,
-                    data=analyze_data
-                )
+                
+                # Use form data instead of JSON for this endpoint
+                test_headers = {}
+                if self.session_token:
+                    test_headers['Cookie'] = f'session_token={self.session_token}'
+                
+                try:
+                    response = requests.post(
+                        f"{self.base_url}/api/listing/analyze", 
+                        data=analyze_data, 
+                        headers=test_headers,
+                        timeout=120  # Longer timeout for AI processing
+                    )
+                    
+                    success = response.status_code == 200
+                    self.tests_run += 1
+                    
+                    if success:
+                        self.tests_passed += 1
+                        self.log("✅ PASSED - AI Analysis completed", "SUCCESS")
+                        analyze_result = response.json()
+                    else:
+                        error_msg = f"Expected 200, got {response.status_code}"
+                        try:
+                            error_detail = response.json().get('detail', 'No detail')
+                            error_msg += f" - Detail: {error_detail}"
+                        except:
+                            error_msg += f" - Text: {response.text[:200]}"
+                        self.log(f"❌ FAILED - {error_msg}", "ERROR")
+                        self.failed_tests.append(f"AI Analysis: {error_msg}")
+                        analyze_result = {}
+                    
+                except Exception as e:
+                    self.tests_run += 1
+                    self.log(f"❌ FAILED - Exception: {str(e)}", "ERROR")
+                    self.failed_tests.append(f"AI Analysis: Exception - {str(e)}")
+                    success = False
+                    analyze_result = {}
                 
                 if success:
                     # Test 7: Get listing draft
