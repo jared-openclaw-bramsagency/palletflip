@@ -292,13 +292,35 @@ class PalletFlipAPITester:
                         'use_processed': True
                     }
                     
-                    self.run_test(
-                        "Update Listing Draft",
-                        "PUT",
-                        f"/listing/draft/{job_id}",
-                        200,
-                        data=update_data
-                    )
+                    # Use form data for this endpoint too
+                    try:
+                        response = requests.put(
+                            f"{self.base_url}/api/listing/draft/{job_id}",
+                            data=update_data,
+                            headers=test_headers,
+                            timeout=30
+                        )
+                        
+                        success = response.status_code == 200
+                        self.tests_run += 1
+                        
+                        if success:
+                            self.tests_passed += 1
+                            self.log("✅ PASSED - Draft updated", "SUCCESS")
+                        else:
+                            error_msg = f"Expected 200, got {response.status_code}"
+                            try:
+                                error_detail = response.json().get('detail', 'No detail')
+                                error_msg += f" - Detail: {error_detail}"
+                            except:
+                                error_msg += f" - Text: {response.text[:200]}"
+                            self.log(f"❌ FAILED - {error_msg}", "ERROR")
+                            self.failed_tests.append(f"Update Draft: {error_msg}")
+                    
+                    except Exception as e:
+                        self.tests_run += 1
+                        self.log(f"❌ FAILED - Exception: {str(e)}", "ERROR")
+                        self.failed_tests.append(f"Update Draft: Exception - {str(e)}")
                     
                     # Test 9: Publish listing (mock response expected)
                     self.run_test(
