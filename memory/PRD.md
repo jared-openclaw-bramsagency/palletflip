@@ -3,6 +3,11 @@
 ## Reference Job
 d68fkac (Emergency Fix - E-1 fired, E-2 taking over)
 
+## Production Domain
+**palletflipapp.com**
+- App will be deployed independently (not on Emergent)
+- Owned by user's company
+
 ## Overview
 Mobile/Web application that streamlines the process of listing pallet flip items on eBay by automating photography, pricing analysis, and listing creation.
 
