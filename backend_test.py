@@ -85,7 +85,7 @@ class PalletFlipAPITester:
         
         # Create MongoDB command to insert test data
         mongo_command = """
-        use test_database;
+        use pallet_flip_app;
         var userId = 'test-user-' + Date.now();
         var sessionToken = 'test_session_' + Date.now();
         db.users.insertOne({
