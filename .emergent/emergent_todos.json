@@ -1,0 +1,66 @@
+[
+  {
+    "content": "Phase 1: POC - Test eBay API integration (pricing research + listing creation)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 1: POC - Test background removal with rembg library",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 1: POC - Test OpenAI Vision for product analysis and description generation",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 1: POC - Create combined test script for all integrations",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Backend - Set up authentication (Emergent Google OAuth)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Backend - Implement eBay OAuth integration",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Backend - Build image upload and processing endpoints",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Backend - Build analyze endpoint (bg removal + pricing + AI descriptions)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Backend - Build listing creation and publishing endpoint",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Design and implement UI with design agent",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Build upload flow (2-6 images)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Build details form (condition + notes)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Build analyze/results view with image toggles",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Build review/edit interface",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Frontend - Build eBay posting confirmation",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: End-to-end testing with testing agent",
+    "status": "pending"
+  }
+]
