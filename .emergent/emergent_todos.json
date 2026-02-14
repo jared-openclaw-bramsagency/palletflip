@@ -1,46 +1,10 @@
 [
   {
-    "content": "Phase 2: Backend - Set up authentication (Google OAuth)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Backend - Implement eBay OAuth integration",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Backend - Build image upload and processing endpoints",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Backend - Build analyze endpoint (bg removal + pricing + AI descriptions)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Backend - Build listing creation and publishing endpoint",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend - Build upload flow (2-6 images)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend - Build details form (condition + notes)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend - Build analyze/results view with image toggles",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend - Build review/edit interface",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend - Build eBay posting confirmation",
-    "status": "completed"
-  },
-  {
     "content": "Phase 2: End-to-end testing with testing agent",
-    "status": "in_progress"
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2: All user stories covered in Development and testing",
+    "status": "completed"
   }
 ]
