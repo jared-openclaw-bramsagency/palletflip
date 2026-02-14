@@ -84,36 +84,31 @@ class PalletFlipAPITester:
         import subprocess
         
         # Create MongoDB command to insert test data
-        mongo_command = """
-        use pallet_flip_app;
+        mongo_command = f"""
         var userId = 'test-user-' + Date.now();
         var sessionToken = 'test_session_' + Date.now();
-        db.users.insertOne({
+        db.users.insertOne({{
           user_id: userId,
           email: 'test.user.' + Date.now() + '@example.com',
           name: 'Test User',
           picture: 'https://via.placeholder.com/150',
           ebay_connected: false,
           created_at: new Date()
-        });
-        db.user_sessions.insertOne({
+        }});
+        db.user_sessions.insertOne({{
           user_id: userId,
           session_token: sessionToken,
           expires_at: new Date(Date.now() + 7*24*60*60*1000),
           created_at: new Date()
-        });
+        }});
         print('USER_ID:' + userId);
         print('SESSION_TOKEN:' + sessionToken);
         """
         
         try:
-            # Write command to temp file
-            with open('/tmp/mongo_test_setup.js', 'w') as f:
-                f.write(mongo_command)
-                
             # Execute MongoDB command
             result = subprocess.run(
-                ['mongosh', '--quiet', '--file', '/tmp/mongo_test_setup.js'],
+                ['mongosh', 'pallet_flip_app', '--eval', mongo_command, '--quiet'],
                 capture_output=True,
                 text=True,
                 timeout=30
@@ -132,6 +127,7 @@ class PalletFlipAPITester:
                     return True
                 else:
                     self.log("❌ Failed to extract user credentials from MongoDB output", "ERROR")
+                    self.log(f"MongoDB output: {result.stdout}", "DEBUG")
                     return False
             else:
                 self.log(f"❌ MongoDB command failed: {result.stderr}", "ERROR")
