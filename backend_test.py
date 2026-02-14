@@ -145,7 +145,6 @@ class PalletFlipAPITester:
         self.log("Cleaning up test data...")
         
         mongo_command = f"""
-        use pallet_flip_app;
         db.users.deleteOne({{user_id: '{self.user_id}'}});
         db.user_sessions.deleteOne({{user_id: '{self.user_id}'}});
         db.jobs.deleteMany({{user_id: '{self.user_id}'}});
@@ -153,10 +152,8 @@ class PalletFlipAPITester:
         """
         
         try:
-            with open('/tmp/mongo_cleanup.js', 'w') as f:
-                f.write(mongo_command)
-                
-            subprocess.run(['mongosh', '--quiet', '--file', '/tmp/mongo_cleanup.js'], timeout=30)
+            import subprocess
+            subprocess.run(['mongosh', 'pallet_flip_app', '--eval', mongo_command, '--quiet'], timeout=30)
             self.log("✅ Test data cleaned up", "SUCCESS")
         except Exception as e:
             self.log(f"⚠️  Cleanup warning: {str(e)}", "WARNING")
