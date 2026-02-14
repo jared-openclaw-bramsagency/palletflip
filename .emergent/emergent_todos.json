@@ -1,50 +1,46 @@
 [
   {
     "content": "Phase 2: Backend - Set up authentication (Google OAuth)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Backend - Implement eBay OAuth integration",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Backend - Build image upload and processing endpoints",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Backend - Build analyze endpoint (bg removal + pricing + AI descriptions)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Backend - Build listing creation and publishing endpoint",
-    "status": "in_progress"
-  },
-  {
-    "content": "Phase 2: Frontend - Design and implement UI with design agent",
     "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - Build upload flow (2-6 images)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - Build details form (condition + notes)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - Build analyze/results view with image toggles",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - Build review/edit interface",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - Build eBay posting confirmation",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: End-to-end testing with testing agent",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
