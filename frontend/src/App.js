@@ -57,16 +57,10 @@ function ProtectedRoute({ children }) {
 
 // App Router
 function AppRouter() {
-  const location = useLocation();
-  
-  // Check for session_id in URL fragment
-  if (location.hash?.includes('session_id=')) {
-    return <AuthCallback />;
-  }
-
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/dashboard" element={
         <ProtectedRoute>
           <Dashboard />
