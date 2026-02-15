@@ -14,9 +14,6 @@ from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
-from rembg import remove
-from PIL import Image
-from io import BytesIO
 from openai import OpenAI
 
 ROOT_DIR = Path(__file__).parent
