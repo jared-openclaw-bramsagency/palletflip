@@ -1,22 +1,22 @@
 [
   {
     "content": "Fix cookie settings: samesite='none', path='/', secure=True (per Emergent Auth playbook)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Fix auth redirect: should go to /dashboard not /auth/callback (per playbook)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Fix routing: detect session_id synchronously in AppRouter (per playbook, prevents race conditions)",
-    "status": "pending"
+    "status": "completed"
   },
   {
-    "content": "Add auth session check on load to skip login if already authenticated",
-    "status": "pending"
+    "content": "Add Authorization header fallback for session auth",
+    "status": "completed"
   },
   {
     "content": "Test the complete auth flow",
-    "status": "pending"
+    "status": "completed"
   }
 ]
