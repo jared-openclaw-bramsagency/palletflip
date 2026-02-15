@@ -35,7 +35,8 @@ export default function CreateListing({ user }) {
   const [progress, setProgress] = useState(0);
   const [processingStep, setProcessingStep] = useState('');
   const [analysis, setAnalysis] = useState(null);
-  const [useProcessed, setUseProcessed] = useState(true);
+  const [useProcessed, setUseProcessed] = useState(false);
+  const [removingBg, setRemovingBg] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState(0);
