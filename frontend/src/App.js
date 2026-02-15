@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard";
 import CreateListing from "./pages/CreateListing";
 import Settings from "./pages/Settings";
 import AuthCallback from "./pages/AuthCallback";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 // REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
 const API = `${window.location.origin}/api`;
