@@ -77,6 +77,37 @@ export default function Dashboard({ user }) {
           </Card>
         )}
 
+        {/* Usage / Plan Status */}
+        {user && user.subscription_status !== 'active' && (
+          <Card className="rounded-2xl border-slate-200/70" data-testid="usage-status-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-slate-700">Free Listings Used</span>
+                <Badge variant="outline" className="text-xs">Free Plan</Badge>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${Math.min(((user.listings_analyzed || 0) / 2) * 100, 100)}%`,
+                      backgroundColor: (user.listings_analyzed || 0) >= 2 ? '#dc2626' : '#0d9488'
+                    }}
+                  />
+                </div>
+                <span className="text-sm font-semibold text-slate-600 whitespace-nowrap">
+                  {user.listings_analyzed || 0} / 2
+                </span>
+              </div>
+              {(user.listings_analyzed || 0) >= 2 && (
+                <p className="text-xs text-red-600 mt-2">
+                  Free listings used. Subscribe for $5/mo + $0.20/listing to continue.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Quick Action Card */}
         <Card
           className="rounded-2xl border-slate-200/70 soft-shadow cursor-pointer hover:lift-shadow transition-shadow"
