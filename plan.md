@@ -6,8 +6,8 @@
 - **Authentication is part of V1 stability (not deferred):** Google login via Emergent Auth must work reliably because it gates all protected routes and eBay linkage.
 - Ensure the app is **deployable and healthy in Emergent Kubernetes**:
   - Must pass platform health checks (`GET /health`) within the deployment window
-  - Avoid heavy local ML dependencies that cause slow boots / OOM
-- Establish baseline observability + automated tests so regressions (like backend compile failures or slow startup) are caught immediately.
+  - Avoid slow boots / OOM by keeping backend dependencies lean and avoiding local ML inference
+- Establish baseline observability + automated tests so regressions (like backend compile failures, missing health endpoints, or slow startup) are caught immediately.
 
 ---
 
@@ -16,10 +16,14 @@ Focus: validate external integrations + data flow end-to-end using minimal Pytho
 
 ### Status
 - **Auth hotfix complete:** backend compile/start crash that caused 520s is fixed and validated.
-- **Deployment hotfix complete:**
-  - Added root **`GET /health`** endpoint (deployment requires it)
-  - Removed heavy/orphaned ML packages and lazy-loaded OpenAI client, reducing startup from **~6 minutes → ~1 second**
-- POC workflow scripts may exist, but remaining Phase 1 success criteria (esp. real eBay listing creation) should be re-validated after stable deployment.
+- **Background removal deployment fix complete:** replaced local ML background removal (`rembg`) with **OpenAI `gpt-image-1`** (cloud-based) to avoid non-deployable ML dependencies.
+- **Deployment hotfix complete (Health + startup):**
+  - Added root **`GET /health`** endpoint required by Emergent deployment health checks
+  - Lazy-loaded the OpenAI client to reduce import-time overhead
+- **Deployment hotfix complete (Dependency bloat):**
+  - Stripped backend `requirements.txt` from **~122 packages → ~34 packages** by removing **unused `emergentintegrations`** and massive transitive deps (e.g., `litellm`, `boto3`, `google-genai`, `grpcio`, `stripe`, etc.) plus dev tools (`black`, `mypy`, `pytest`, etc.)
+  - Backend startup now **~2 seconds locally**, expected to pass K8s health checks reliably
+- POC workflow scripts may exist, but remaining Phase 1 success criteria (esp. **real eBay listing creation**) should be re-validated after stable production deployment.
 
 ### User stories (POC)
 1. As a user, I can upload 2–6 photos and see they are accepted/validated.
@@ -32,15 +36,15 @@ Focus: validate external integrations + data flow end-to-end using minimal Pytho
 1. **Websearch playbooks** (best practices + latest endpoints)
    - eBay OAuth + Sell APIs flow (scopes, refresh tokens)
    - eBay Browse/Market insight endpoints for pricing comps
-   - Background removal approach tradeoffs (OpenAI image edit/generation vs remove.bg/PhotoRoom/Clipdrop)
+   - Background removal approach tradeoffs (OpenAI image generation/edit vs remove.bg/PhotoRoom/Clipdrop)
 2. **Config + secrets**
-   - Add env vars for eBay client id/secret, redirect URI, scopes, sandbox/prod toggle
-   - Add env vars for OpenAI key + model(s)
+   - Add/confirm env vars for eBay client id/secret, redirect URI, scopes, sandbox/prod toggle
+   - Add/confirm env vars for OpenAI key + model(s)
 3. **POC Script A: Background removal**
    - Input: local jpg/png
-   - Output: new png + timing metrics
-   - Verify: quality acceptable; average latency within target
-   - Note: deployed version should avoid local ML; prefer cloud API.
+   - Output: background-removed image(s) + timing metrics
+   - Verify: quality acceptable; latency within target
+   - **No local ML**: ensure it uses OpenAI `gpt-image-1` (or alternative cloud API)
 4. **POC Script B: eBay pricing research**
    - Obtain token (OAuth) and call research endpoint(s)
    - Compute: suggested list price (median sold, with low/high band)
@@ -73,9 +77,11 @@ Build the web app around the proven core; keep data storage temporary where poss
 - **Google Auth backend crash fixed** (compile/startup issue causing 520s).
 - Auth endpoints behave correctly for invalid sessions (return 401, no crashes).
 - Cookie hardened for HTTPS: session cookie set with **`secure=True`**.
-- **Deployment readiness improved**:
+- **Deployment readiness improved substantially**:
   - Added **`GET /health`** required by Emergent health checks
-  - Backend startup time reduced to ~1s via lazy loading + dependency cleanup
+  - OpenAI client **lazy-loaded**
+  - Removed unused dependency trees; backend deps reduced to **~34 essential packages**
+  - Backend startup now **~2s locally**, expected to pass deployment checks
 - Ready for production deployment testing.
 
 ### User stories (V1)
@@ -109,8 +115,8 @@ Build the web app around the proven core; keep data storage temporary where poss
      - `POST /api/listing/publish/{job_id}` (**currently mock response**)
    - Deployment resilience:
      - Keep OpenAI client **lazy-loaded** so import-time overhead is minimal.
-     - Avoid heavy/orphaned deps (already removed: PyMatting, pandas, numpy, huggingface_hub, tokenizers).
-   - Fix known technical debt from lint:
+     - Keep `requirements.txt` minimal; avoid unused libs and dev-only tools in production.
+   - Fix known technical debt:
      - Replace bare `except:` used for JSON parsing fallback with `except Exception` and log parse failures.
      - Remove/consume unused `access_token` variable in publish (or implement real publish).
    - Temporary storage strategy: local disk `/app/backend/temp_jobs/{job_id}` with cleanup job.
@@ -123,7 +129,7 @@ Build the web app around the proven core; keep data storage temporary where poss
      - Create listing (upload → details → analyze → review/edit)
      - Settings (eBay connect status)
    - Error handling:
-     - Auth errors: redirect to landing without loops (confirmed).
+     - Auth errors: redirect to landing without loops.
      - Analyze errors: show actionable message + retry.
 
 4. **eBay token handling (MVP)**
@@ -144,7 +150,7 @@ Build the web app around the proven core; keep data storage temporary where poss
 
 ### Next actions (Phase 2)
 - Deploy to production and confirm Emergent health checks pass (`GET /health`).
-- Manual user test (required): perform real Google login and confirm you land on `/dashboard`.
+- Manual user test: perform real Google login and confirm you land on `/dashboard`.
 - Run one full listing flow after login: upload → analyze → review → (mock) publish.
 - Decide eBay sandbox vs production for real publish implementation.
 - Run end-to-end testing again after publish becomes real.
@@ -176,6 +182,7 @@ Build the web app around the proven core; keep data storage temporary where poss
   - backend import/compile checks
   - smoke test `GET /health`
   - optional readiness test for DB
+  - dependency audit to prevent unused heavy deps re-entering requirements
 
 ### Success criteria (Phase 3)
 - Drafts/history reliable; analysis faster and more stable.
