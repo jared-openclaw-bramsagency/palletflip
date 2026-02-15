@@ -1,10 +1,22 @@
 [
   {
-    "content": "Phase 2: End-to-end testing with testing agent",
-    "status": "completed"
+    "content": "Fix server.py syntax error (misplaced except block + escaped quotes at lines 453-455)",
+    "status": "in_progress"
   },
   {
-    "content": "Phase 2: All user stories covered in Development and testing",
-    "status": "completed"
+    "content": "Move logging setup to top of server.py (before it's used in route handlers)",
+    "status": "pending"
+  },
+  {
+    "content": "Verify backend compiles and starts successfully",
+    "status": "pending"
+  },
+  {
+    "content": "Test Google Auth flow end-to-end",
+    "status": "pending"
+  },
+  {
+    "content": "Run testing agent for comprehensive validation",
+    "status": "pending"
   }
 ]
