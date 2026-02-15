@@ -404,7 +404,14 @@ async def analyze_listing(
     notes: Optional[str] = Form(None),
     user: User = Depends(get_user_from_session)
 ):
-    """Analyze listing: remove backgrounds, get pricing, generate descriptions"""
+    """Analyze listing: get pricing, generate descriptions"""
+    # Check usage limits
+    if user.subscription_status == "free" and user.listings_analyzed >= FREE_LISTING_LIMIT:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Free tier limit reached ({FREE_LISTING_LIMIT} listings). Subscribe to continue — $5/month + $0.20 per listing."
+        )
+    
     job = await db.jobs.find_one({"job_id": job_id, "user_id": user.user_id})
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
