@@ -1,22 +1,14 @@
 [
   {
-    "content": "Replace rembg with OpenAI gpt-image-1 for background removal in server.py",
-    "status": "completed"
+    "content": "Add /health endpoint at root app level (deployment checks GET /health, not /api/)",
+    "status": "in_progress"
   },
   {
-    "content": "Remove heavy ML dependencies (rembg, onnxruntime, scikit-image, scipy, etc.) from requirements.txt",
-    "status": "completed"
+    "content": "Speed up backend startup - lazy load heavy imports (OpenAI, etc.) to reduce 6-minute boot time",
+    "status": "pending"
   },
   {
-    "content": "Verify backend compiles and starts after changes",
-    "status": "completed"
-  },
-  {
-    "content": "Test background removal endpoint works",
-    "status": "completed"
-  },
-  {
-    "content": "Re-run deployment agent to confirm blockers are resolved",
-    "status": "completed"
+    "content": "Verify fixes and test locally",
+    "status": "pending"
   }
 ]
