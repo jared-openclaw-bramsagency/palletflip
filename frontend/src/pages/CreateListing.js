@@ -266,7 +266,8 @@ export default function CreateListing({ user }) {
                   <SelectContent>
                     {CONDITIONS.map((c) => (
                       <SelectItem key={c.value} value={c.value}>
-                        {c.label}
+                        <span>{c.label}</span>
+                        {c.desc && <span className="text-muted-foreground text-xs ml-1">— {c.desc}</span>}
                       </SelectItem>
                     ))}
                   </SelectContent>
