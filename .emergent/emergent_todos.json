@@ -1,22 +1,22 @@
 [
   {
     "content": "Replace rembg with OpenAI gpt-image-1 for background removal in server.py",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Remove heavy ML dependencies (rembg, onnxruntime, scikit-image, scipy, etc.) from requirements.txt",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Verify backend compiles and starts after changes",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Test background removal endpoint works",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Re-run deployment agent to confirm blockers are resolved",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
