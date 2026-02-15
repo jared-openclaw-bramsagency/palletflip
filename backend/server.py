@@ -242,13 +242,14 @@ async def create_session(request: SessionRequest, response: Response):
         upsert=True
     )
     
-    # Set cookie
+    # Set cookie - CRITICAL: samesite="none" required for cross-origin auth redirects
     response.set_cookie(
         key="session_token",
         value=session_token,
         httponly=True,
         secure=True,
-        samesite="lax",
+        samesite="none",
+        path="/",
         max_age=7*24*60*60
     )
     
