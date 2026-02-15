@@ -1,0 +1,8 @@
+{
+  "appId": "com.palletflipperlister.app",
+  "appName": "Pallet Flipper Lister",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https"
+  }
+}
