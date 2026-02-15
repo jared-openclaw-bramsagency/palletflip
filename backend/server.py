@@ -394,7 +394,7 @@ async def analyze_listing(
     job_dir = JOBS_DIR / job_id
     
     try:
-        # Step 1: Remove backgrounds
+        # Step 1: Remove backgrounds using OpenAI gpt-image-1
         await db.jobs.update_one(
             {"job_id": job_id},
             {"$set": {"status": "processing", "step": "Removing backgrounds", "progress": 20}}
@@ -405,7 +405,24 @@ async def analyze_listing(
             with open(orig_path, 'rb') as f:
                 input_data = f.read()
             
-            output_data = remove(input_data)
+            # Encode image to base64
+            b64_image = base64.b64encode(input_data).decode('utf-8')
+            
+            # Use OpenAI gpt-image-1 to remove background
+            try:
+                bg_response = openai_client.images.generate(
+                    model="gpt-image-1",
+                    prompt="Remove the background from this product image completely. Isolate the main product/object with sharp, clean edges and place it on a pure white background. Preserve all product details, textures, colors and lighting exactly as they are. Do not alter the product itself in any way.",
+                    input_images=[{"src": f"data:image/jpeg;base64,{b64_image}"}],
+                    n=1,
+                    size="1024x1024",
+                    response_format="b64_json",
+                    input_fidelity="high"
+                )
+                output_data = base64.b64decode(bg_response.data[0].b64_json)
+            except Exception as bg_err:
+                logger.warning(f"Background removal failed for {orig_path}, using original: {str(bg_err)}")
+                output_data = input_data
             
             filename = Path(orig_path).name.replace("original", "processed").replace(".jpg", ".png")
             processed_path = job_dir / filename
