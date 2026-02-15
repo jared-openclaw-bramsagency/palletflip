@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useAuth } from '../App';
 
 // REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
 const API = `${window.location.origin}/api`;
 
 export default function AuthCallback() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const hasProcessed = useRef(false);
 
   useEffect(() => {
@@ -37,9 +39,12 @@ export default function AuthCallback() {
 
         console.log('AuthCallback: Session created successfully:', response.data);
 
-        // Clear the hash from URL and navigate to dashboard with user data
+        // Set user in shared auth context
+        login(response.data);
+
+        // Clear the hash from URL and navigate to dashboard
         window.history.replaceState(null, '', window.location.pathname);
-        navigate('/dashboard', { state: { user: response.data }, replace: true });
+        navigate('/dashboard', { replace: true });
       } catch (error) {
         console.error('AuthCallback: Auth error:', error);
         console.error('AuthCallback: Error details:', error.response?.data);
@@ -48,7 +53,7 @@ export default function AuthCallback() {
     };
 
     processSession();
-  }, [navigate]);
+  }, [navigate, login]);
 
   return (
     <div className="flex items-center justify-center min-h-screen" data-testid="auth-callback-loading">
