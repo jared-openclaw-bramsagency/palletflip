@@ -408,40 +408,44 @@ async def analyze_listing(
     job_dir = JOBS_DIR / job_id
     
     try:
-        # Step 1: Remove backgrounds using OpenAI gpt-image-1
+        # Step 1: Remove backgrounds using OpenAI gpt-image-1 (all images in parallel)
         await db.jobs.update_one(
             {"job_id": job_id},
             {"$set": {"status": "processing", "step": "Removing backgrounds", "progress": 20}}
         )
         
-        processed_paths = []
-        for orig_path in job["original_images"]:
+        async def remove_bg(orig_path):
             with open(orig_path, 'rb') as f:
                 input_data = f.read()
-            
-            # Use OpenAI gpt-image-1 to remove background
             try:
-                bg_response = get_openai_client().images.edit(
-                    model="gpt-image-1",
-                    image=open(orig_path, "rb"),
-                    prompt="Remove the background from this product image completely. Isolate the main product/object with sharp, clean edges and place it on a pure white background. Preserve all product details, textures, colors and lighting exactly as they are.",
-                    background="transparent",
-                    output_format="png",
-                    quality="high"
+                bg_response = await asyncio.to_thread(
+                    lambda: get_openai_client().images.edit(
+                        model="gpt-image-1",
+                        image=open(orig_path, "rb"),
+                        prompt="Remove the background. Isolate the product on a white background. Preserve all details exactly.",
+                        background="transparent",
+                        output_format="png",
+                        quality="medium"
+                    )
                 )
                 result = bg_response.data[0]
                 if result.b64_json:
-                    output_data = base64.b64decode(result.b64_json)
+                    return base64.b64decode(result.b64_json)
                 elif result.url:
                     async with httpx.AsyncClient() as _dl:
                         img_resp = await _dl.get(result.url)
-                        output_data = img_resp.content
+                        return img_resp.content
                 else:
                     raise ValueError("No image data in response")
             except Exception as bg_err:
                 logger.warning(f"Background removal failed for {orig_path}, using original: {str(bg_err)}")
-                output_data = input_data
-            
+                return input_data
+
+        bg_results = await asyncio.gather(*[remove_bg(p) for p in job["original_images"]])
+        
+        processed_paths = []
+        for i, output_data in enumerate(bg_results):
+            orig_path = job["original_images"][i]
             filename = Path(orig_path).name.replace("original", "processed").replace(".jpg", ".png")
             processed_path = job_dir / filename
             
