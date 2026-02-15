@@ -372,6 +372,153 @@ async def ebay_status(user: User = Depends(get_user_from_session)):
     """Check if user has connected eBay account"""
     return {"connected": user.ebay_connected}
 
+
+# Stripe subscription endpoints
+async def get_or_create_stripe_price():
+    """Get or create the monthly subscription price in Stripe"""
+    stored_price_id = os.getenv("STRIPE_PRICE_MONTHLY")
+    if stored_price_id and stored_price_id != "pending":
+        return stored_price_id
+    
+    # Create product and price
+    product = stripe.Product.create(
+        name="PalletFlip Pro",
+        description="Monthly subscription - unlimited listings + AI analysis"
+    )
+    price = stripe.Price.create(
+        product=product.id,
+        unit_amount=int(SUBSCRIPTION_PRICE_MONTHLY * 100),
+        currency="usd",
+        recurring={"interval": "month"}
+    )
+    logger.info(f"Created Stripe price: {price.id}")
+    return price.id
+
+@api_router.post("/stripe/create-subscription")
+async def create_subscription(request: Request, user: User = Depends(get_user_from_session)):
+    """Create a Stripe Checkout session for the monthly subscription"""
+    body = await request.json()
+    origin_url = body.get("origin_url", "")
+    
+    if not origin_url:
+        raise HTTPException(status_code=400, detail="origin_url required")
+    
+    price_id = await get_or_create_stripe_price()
+    
+    success_url = f"{origin_url}/settings?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin_url}/settings?cancelled=true"
+    
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        line_items=[{"price": price_id, "quantity": 1}],
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "user_id": user.user_id,
+            "email": user.email
+        },
+        customer_email=user.email
+    )
+    
+    # Record the transaction
+    await db.payment_transactions.insert_one({
+        "transaction_id": str(uuid.uuid4()),
+        "session_id": session.id,
+        "user_id": user.user_id,
+        "email": user.email,
+        "amount": SUBSCRIPTION_PRICE_MONTHLY,
+        "currency": "usd",
+        "type": "subscription",
+        "payment_status": "pending",
+        "metadata": {"price_id": price_id},
+        "created_at": datetime.now(timezone.utc)
+    })
+    
+    return {"url": session.url, "session_id": session.id}
+
+@api_router.get("/stripe/status/{session_id}")
+async def check_payment_status(session_id: str, user: User = Depends(get_user_from_session)):
+    """Check the status of a Stripe Checkout session"""
+    session = stripe.checkout.Session.retrieve(session_id)
+    
+    payment_status = session.payment_status
+    
+    # Update transaction record
+    await db.payment_transactions.update_one(
+        {"session_id": session_id},
+        {"$set": {
+            "payment_status": payment_status,
+            "status": session.status,
+            "updated_at": datetime.now(timezone.utc)
+        }}
+    )
+    
+    # If paid, activate subscription (only if not already active)
+    if payment_status == "paid":
+        user_doc = await db.users.find_one({"user_id": user.user_id})
+        if user_doc.get("subscription_status") != "active":
+            await db.users.update_one(
+                {"user_id": user.user_id},
+                {"$set": {
+                    "subscription_status": "active",
+                    "stripe_customer_id": session.customer,
+                    "stripe_subscription_id": session.subscription,
+                    "subscription_started_at": datetime.now(timezone.utc)
+                }}
+            )
+    
+    return {
+        "status": session.status,
+        "payment_status": payment_status
+    }
+
+@api_router.get("/stripe/config")
+async def get_stripe_config():
+    """Return publishable key for frontend"""
+    return {"publishable_key": STRIPE_PUBLISHABLE_KEY}
+
+from fastapi import Request
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhooks"""
+    payload = await request.body()
+    sig_header = request.headers.get("stripe-signature")
+    
+    try:
+        event = stripe.Event.construct_from(json.loads(payload), stripe.api_key)
+    except Exception as e:
+        logger.error(f"Stripe webhook error: {str(e)}")
+        raise HTTPException(status_code=400, detail=str(e))
+    
+    if event.type == "checkout.session.completed":
+        session = event.data.object
+        user_id = session.get("metadata", {}).get("user_id")
+        if user_id and session.payment_status == "paid":
+            await db.users.update_one(
+                {"user_id": user_id},
+                {"$set": {
+                    "subscription_status": "active",
+                    "stripe_customer_id": session.customer,
+                    "stripe_subscription_id": session.subscription,
+                    "subscription_started_at": datetime.now(timezone.utc)
+                }}
+            )
+            await db.payment_transactions.update_one(
+                {"session_id": session.id},
+                {"$set": {"payment_status": "paid", "updated_at": datetime.now(timezone.utc)}}
+            )
+    
+    elif event.type == "customer.subscription.deleted":
+        sub = event.data.object
+        await db.users.update_one(
+            {"stripe_subscription_id": sub.id},
+            {"$set": {"subscription_status": "cancelled"}}
+        )
+    
+    return {"status": "ok"}
+
+
 # Listing creation endpoints
 @api_router.post("/listing/upload")
 async def upload_images(
