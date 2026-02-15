@@ -1,14 +1,14 @@
 [
   {
     "content": "Add /health endpoint at root app level (deployment checks GET /health, not /api/)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Speed up backend startup - lazy load heavy imports (OpenAI, etc.) to reduce 6-minute boot time",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Verify fixes and test locally",
-    "status": "pending"
+    "status": "completed"
   }
 ]
