@@ -630,6 +630,64 @@ async def update_draft(
     
     return {"status": "success"}
 
+@api_router.post("/listing/remove-bg/{job_id}")
+async def remove_backgrounds(job_id: str, user: User = Depends(get_user_from_session)):
+    """Remove backgrounds from listing images (optional, called separately)"""
+    job = await db.jobs.find_one({"job_id": job_id, "user_id": user.user_id})
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    
+    job_dir = JOBS_DIR / job_id
+
+    async def remove_bg(orig_path):
+        with open(orig_path, 'rb') as f:
+            input_data = f.read()
+        try:
+            bg_response = await asyncio.to_thread(
+                lambda: get_openai_client().images.edit(
+                    model="gpt-image-1",
+                    image=open(orig_path, "rb"),
+                    prompt="Remove the background. Isolate the product on a white background. Preserve all details exactly.",
+                    background="transparent",
+                    output_format="png",
+                    quality="medium"
+                )
+            )
+            result = bg_response.data[0]
+            if result.b64_json:
+                return base64.b64decode(result.b64_json)
+            elif result.url:
+                async with httpx.AsyncClient() as _dl:
+                    img_resp = await _dl.get(result.url)
+                    return img_resp.content
+            else:
+                raise ValueError("No image data in response")
+        except Exception as bg_err:
+            logger.warning(f"Background removal failed for {orig_path}, using original: {str(bg_err)}")
+            return input_data
+
+    bg_results = await asyncio.gather(*[remove_bg(p) for p in job["original_images"]])
+    
+    processed_paths = []
+    for i, output_data in enumerate(bg_results):
+        orig_path = job["original_images"][i]
+        filename = Path(orig_path).name.replace("original", "processed").replace(".jpg", ".png")
+        processed_path = job_dir / filename
+        with open(processed_path, 'wb') as f:
+            f.write(output_data)
+        processed_paths.append(str(processed_path))
+    
+    # Update draft with processed images
+    await db.listing_drafts.update_one(
+        {"job_id": job_id, "user_id": user.user_id},
+        {"$set": {"processed_images": processed_paths, "use_processed": True}}
+    )
+    
+    return {
+        "processed_images": [f"/api/listing/image/{job_id}/processed/{i}" for i in range(len(processed_paths))]
+    }
+
+
 @api_router.post("/listing/publish/{job_id}")
 async def publish_listing(job_id: str, user: User = Depends(get_user_from_session)):
     """Publish listing to eBay"""
