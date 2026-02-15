@@ -1,22 +1,22 @@
 [
   {
-    "content": "Fix server.py syntax error (misplaced except block + escaped quotes at lines 453-455)",
-    "status": "completed"
+    "content": "Replace rembg with OpenAI gpt-image-1 for background removal in server.py",
+    "status": "in_progress"
   },
   {
-    "content": "Move logging setup to top of server.py (before it's used in route handlers)",
-    "status": "completed"
+    "content": "Remove heavy ML dependencies (rembg, onnxruntime, scikit-image, scipy, etc.) from requirements.txt",
+    "status": "pending"
   },
   {
-    "content": "Verify backend compiles and starts successfully",
-    "status": "completed"
+    "content": "Verify backend compiles and starts after changes",
+    "status": "pending"
   },
   {
-    "content": "Test Google Auth flow end-to-end",
-    "status": "completed"
+    "content": "Test background removal endpoint works",
+    "status": "pending"
   },
   {
-    "content": "Run testing agent for comprehensive validation",
-    "status": "completed"
+    "content": "Re-run deployment agent to confirm blockers are resolved",
+    "status": "pending"
   }
 ]
