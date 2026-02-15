@@ -10,7 +10,7 @@ import { Label } from '../components/ui/label';
 import { Progress } from '../components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Badge } from '../components/ui/badge';
-import { ArrowLeft, Upload, Loader2, Check, X } from 'lucide-react';
+import { ArrowLeft, Upload, Loader2, Check, X, ExternalLink, AlertTriangle } from 'lucide-react';
 
 // REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
 const API = `${window.location.origin}/api`;
