@@ -569,7 +569,7 @@ Return as JSON with keys: title, description, features (array), category"""
             "category": analysis.get("category"),
             "features": analysis.get("features", []),
             "original_images": [f"/api/listing/image/{job_id}/original/{i}" for i in range(len(job["original_images"]))],
-            "processed_images": [f"/api/listing/image/{job_id}/processed/{i}" for i in range(len(processed_paths))]
+            "processed_images": []
         }
         
         return result
