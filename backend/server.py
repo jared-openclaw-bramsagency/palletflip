@@ -55,8 +55,14 @@ else:
     EBAY_TOKEN_URL = "https://api.sandbox.ebay.com/identity/v1/oauth2/token"
     EBAY_API_BASE = "https://api.sandbox.ebay.com"
 
-# OpenAI client
-openai_client = OpenAI(api_key=OPENAI_API_KEY)
+# OpenAI client (lazy-loaded to speed up startup)
+openai_client = None
+
+def get_openai_client():
+    global openai_client
+    if openai_client is None:
+        openai_client = OpenAI(api_key=OPENAI_API_KEY)
+    return openai_client
 
 # Temp storage for jobs
 JOBS_DIR = ROOT_DIR / "temp_jobs"
