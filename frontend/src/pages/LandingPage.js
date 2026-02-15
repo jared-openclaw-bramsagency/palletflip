@@ -49,7 +49,11 @@ export default function LandingPage() {
               Continue with Google
             </Button>
             <p className="text-xs text-center text-muted-foreground leading-relaxed" data-testid="data-consent-disclaimer">
-              By signing in, you agree to our collection and use of your name, email address, and profile information. We may use your contact information to send product updates, tips, and promotional offers. You can unsubscribe from marketing emails at any time.
+              By signing in, you agree to our{' '}
+              <Link to="/terms" className="underline hover:text-foreground">Terms of Service</Link>
+              {' '}and{' '}
+              <Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+              We may use your contact information to send product updates and promotional offers. You can unsubscribe at any time.
             </p>
           </CardContent>
         </Card>
