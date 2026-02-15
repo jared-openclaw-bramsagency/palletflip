@@ -375,7 +375,7 @@ export default function CreateListing({ user }) {
                       {analysis.processed_images.map((img, idx) => (
                         <img
                           key={idx}
-                          src={`${process.env.REACT_APP_BACKEND_URL}${img}`}
+                          src={`${window.location.origin}${img}`}
                           alt={`Processed ${idx + 1}`}
                           className="w-full aspect-square object-cover rounded-xl border border-slate-200"
                         />
@@ -396,7 +396,7 @@ export default function CreateListing({ user }) {
                       {analysis.original_images.map((img, idx) => (
                         <img
                           key={idx}
-                          src={`${process.env.REACT_APP_BACKEND_URL}${img}`}
+                          src={`${window.location.origin}${img}`}
                           alt={`Original ${idx + 1}`}
                           className="w-full aspect-square object-cover rounded-xl border border-slate-200"
                         />
