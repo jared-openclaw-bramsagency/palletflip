@@ -55,8 +55,16 @@ function ProtectedRoute({ children }) {
   return isAuthenticated ? React.cloneElement(children, { user }) : null;
 }
 
-// App Router
+// App Router - CRITICAL: Detect session_id synchronously during render, NOT in useEffect
+// This prevents race conditions per Emergent Auth playbook
 function AppRouter() {
+  const location = useLocation();
+
+  // Check URL fragment for session_id synchronously during render
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
+
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
