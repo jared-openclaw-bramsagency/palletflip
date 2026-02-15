@@ -6,7 +6,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../co
 import { Separator } from '../components/ui/separator';
 import { ArrowLeft, LogOut, Package, Check, ExternalLink } from 'lucide-react';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
+const API = `${window.location.origin}/api`;
 
 export default function Settings({ user }) {
   const navigate = useNavigate();

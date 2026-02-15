@@ -11,7 +11,8 @@ import CreateListing from "./pages/CreateListing";
 import Settings from "./pages/Settings";
 import AuthCallback from "./pages/AuthCallback";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
+const API = `${window.location.origin}/api`;
 
 // Protected Route Component
 function ProtectedRoute({ children }) {

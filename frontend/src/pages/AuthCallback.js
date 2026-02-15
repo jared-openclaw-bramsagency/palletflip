@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
+const API = `${window.location.origin}/api`;
 
 export default function AuthCallback() {
   const navigate = useNavigate();

@@ -12,7 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Badge } from '../components/ui/badge';
 import { ArrowLeft, Upload, Loader2, Check, X } from 'lucide-react';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// REMINDER: DO NOT HARDCODE THE URL - use same origin to avoid cross-domain cookie issues
+const API = `${window.location.origin}/api`;
 
 const CONDITIONS = [
   { value: 'NEW', label: 'New' },
