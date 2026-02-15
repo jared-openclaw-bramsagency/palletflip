@@ -13,10 +13,10 @@
   },
   {
     "content": "Test Google Auth flow end-to-end",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Run testing agent for comprehensive validation",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
