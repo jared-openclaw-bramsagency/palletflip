@@ -683,6 +683,11 @@ async def publish_listing(job_id: str, user: User = Depends(get_user_from_sessio
 # Include router
 app.include_router(api_router)
 
+# Health check endpoint (at root level for deployment)
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
