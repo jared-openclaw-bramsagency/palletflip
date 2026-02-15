@@ -165,14 +165,17 @@ async def root():
 async def get_current_user(user: User = Depends(get_user_from_session)):
     return user
 
+class SessionRequest(BaseModel):
+    session_id: str
+
 @api_router.post("/auth/session")
-async def create_session(session_id: str, response: Response):
+async def create_session(request: SessionRequest, response: Response):
     """Exchange session_id for user data and create session"""
     # Call Emergent Auth API
     async with httpx.AsyncClient() as client:
         auth_response = await client.get(
             "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
-            headers={"X-Session-ID": session_id}
+            headers={"X-Session-ID": request.session_id}
         )
         auth_response.raise_for_status()
         user_data = auth_response.json()
