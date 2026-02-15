@@ -416,7 +416,7 @@ async def analyze_listing(
             
             # Use OpenAI gpt-image-1 to remove background
             try:
-                bg_response = openai_client.images.generate(
+                bg_response = get_openai_client().images.generate(
                     model="gpt-image-1",
                     prompt="Remove the background from this product image completely. Isolate the main product/object with sharp, clean edges and place it on a pure white background. Preserve all product details, textures, colors and lighting exactly as they are. Do not alter the product itself in any way.",
                     input_images=[{"src": f"data:image/jpeg;base64,{b64_image}"}],
