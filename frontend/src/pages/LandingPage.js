@@ -27,7 +27,7 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <div className="container max-w-5xl mx-auto px-4 sm:px-6 -mt-20">
+      <div className="container max-w-5xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-20">
         <Card className="soft-shadow rounded-2xl border-slate-200/70 max-w-md mx-auto" data-testid="login-card">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Get Started</CardTitle>
