@@ -81,6 +81,16 @@ export default function LandingPage() {
             </p>
           </Card>
         </div>
+
+        {/* Footer */}
+        <div className="text-center pb-8 space-y-2">
+          <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+            <Link to="/privacy" className="hover:text-foreground underline">Privacy Policy</Link>
+            <span>·</span>
+            <Link to="/terms" className="hover:text-foreground underline">Terms of Service</Link>
+          </div>
+          <p className="text-xs text-muted-foreground">© 2026 Pallet Flipper Lister. All rights reserved.</p>
+        </div>
       </div>
     </div>
   );
