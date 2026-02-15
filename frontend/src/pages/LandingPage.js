@@ -49,6 +49,9 @@ export default function LandingPage() {
               </svg>
               Continue with Google
             </Button>
+            <p className="text-xs text-center text-muted-foreground leading-relaxed" data-testid="data-consent-disclaimer">
+              By signing in, you agree to our collection and use of your name, email address, and profile information. We may use your contact information to send product updates, tips, and promotional offers. You can unsubscribe from marketing emails at any time.
+            </p>
           </CardContent>
         </Card>
 
