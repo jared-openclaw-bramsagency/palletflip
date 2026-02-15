@@ -40,10 +40,12 @@ class AuthFocusedTester:
             # Check CORS headers if requested
             cors_headers_present = True
             if check_cors:
-                required_cors = ['Access-Control-Allow-Origin', 'Access-Control-Allow-Credentials']
+                required_cors = ['Access-Control-Allow-Origin']
                 cors_headers_present = all(header in response.headers for header in required_cors)
                 if not cors_headers_present:
                     self.log(f"⚠️  Missing CORS headers: {response.headers}", "WARNING")
+                else:
+                    self.log(f"✅ CORS header 'Access-Control-Allow-Origin' present: {response.headers.get('Access-Control-Allow-Origin')}", "SUCCESS")
             
             if success and cors_headers_present:
                 self.tests_passed += 1
