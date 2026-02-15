@@ -439,27 +439,28 @@ User says condition is: {condition}
 
 Return as JSON with keys: title, description, features (array), category"""
         
-        response = openai_client.chat.completions.create(
-            model="gpt-4o",
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}
-                        }
-                    ]
-                }
-            ],
-            max_tokens=500
-        )
-        
-        content = response.choices[0].message.content
+        try:
+            response = openai_client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}
+                            }
+                        ]
+                    }
+                ],
+                max_tokens=500
+            )
+            content = response.choices[0].message.content
         except Exception as openai_error:
-            logger.error(f\"OpenAI API error for job {job_id}: {str(openai_error)}\")
-            raise HTTPException(status_code=500, detail=f\"OpenAI API error: {str(openai_error)}\")
+            logger.error(f"OpenAI API error for job {job_id}: {str(openai_error)}")
+            raise HTTPException(status_code=500, detail=f"OpenAI API error: {str(openai_error)}")
+        
         try:
             if "```json" in content:
                 json_str = content.split("```json")[1].split("```")[0].strip()
