@@ -196,6 +196,25 @@ async def root():
 async def get_current_user(user: User = Depends(get_user_from_session)):
     return user
 
+ADMIN_SECRET = os.getenv("ADMIN_SECRET", "palletflip_admin_2026")
+
+@api_router.get("/admin/emails")
+async def export_email_list(secret: str):
+    """Export all user emails, names, and signup dates for marketing. Protected by admin secret."""
+    if secret != ADMIN_SECRET:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    users_cursor = db.users.find(
+        {},
+        {"_id": 0, "email": 1, "name": 1, "subscription_status": 1, "listings_analyzed": 1, "marketing_consent": 1, "marketing_consent_at": 1, "created_at": 1}
+    ).sort("created_at", -1)
+    
+    users_list = await users_cursor.to_list(length=10000)
+    return {
+        "total": len(users_list),
+        "users": users_list
+    }
+
 class SessionRequest(BaseModel):
     session_id: str
 
