@@ -57,6 +57,15 @@ else:
     EBAY_TOKEN_URL = "https://api.sandbox.ebay.com/identity/v1/oauth2/token"
     EBAY_API_BASE = "https://api.sandbox.ebay.com"
 
+# Stripe configuration
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
+stripe.api_key = STRIPE_SECRET_KEY
+
+# Subscription pricing
+SUBSCRIPTION_PRICE_MONTHLY = 5.00
+PER_LISTING_PRICE = 0.20
+
 # OpenAI client (lazy-loaded to speed up startup)
 openai_client = None
 
