@@ -70,12 +70,16 @@ JOBS_DIR = ROOT_DIR / "temp_jobs"
 JOBS_DIR.mkdir(exist_ok=True)
 
 # Models
+FREE_LISTING_LIMIT = 2
+
 class User(BaseModel):
     user_id: str
     email: str
     name: str
     picture: Optional[str] = None
     ebay_connected: bool = False
+    listings_analyzed: int = 0
+    subscription_status: str = "free"  # free, active, cancelled
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class JobStatus(BaseModel):
