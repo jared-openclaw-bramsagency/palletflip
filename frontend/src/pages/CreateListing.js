@@ -376,54 +376,77 @@ export default function CreateListing({ user }) {
               <CardHeader>
                 <CardTitle>Photos</CardTitle>
               </CardHeader>
-              <CardContent>
-                <Tabs defaultValue="processed" data-testid="results-image-tabs">
-                  <TabsList className="w-full">
-                    <TabsTrigger value="processed" className="flex-1">Background Removed</TabsTrigger>
-                    <TabsTrigger value="original" className="flex-1">Original</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="processed" className="space-y-3">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {analysis.processed_images.map((img, idx) => (
-                        <img
-                          key={idx}
-                          src={`${window.location.origin}${img}`}
-                          alt={`Processed ${idx + 1}`}
-                          className="w-full aspect-square object-cover rounded-xl border border-slate-200"
-                        />
-                      ))}
-                    </div>
+              <CardContent className="space-y-4">
+                {/* Original images always shown */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {(useProcessed && analysis.processed_images?.length > 0
+                    ? analysis.processed_images
+                    : analysis.original_images
+                  ).map((img, idx) => (
+                    <img
+                      key={idx}
+                      src={`${window.location.origin}${img}`}
+                      alt={`Product ${idx + 1}`}
+                      className="w-full aspect-square object-cover rounded-xl border border-slate-200"
+                    />
+                  ))}
+                </div>
+
+                {/* Background removal option */}
+                {!analysis.processed_images?.length ? (
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      setRemovingBg(true);
+                      try {
+                        const response = await axios.post(
+                          `${API}/listing/remove-bg/${jobId}`,
+                          {},
+                          { withCredentials: true }
+                        );
+                        setAnalysis(prev => ({ ...prev, processed_images: response.data.processed_images }));
+                        setUseProcessed(true);
+                      } catch (err) {
+                        console.error('Background removal failed:', err);
+                        alert('Background removal failed. You can still post with original photos.');
+                      } finally {
+                        setRemovingBg(false);
+                      }
+                    }}
+                    disabled={removingBg}
+                    className="w-full"
+                    data-testid="remove-bg-button"
+                  >
+                    {removingBg ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Removing Backgrounds...
+                      </>
+                    ) : (
+                      'Remove Backgrounds (Optional)'
+                    )}
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
                     <Button
                       variant={useProcessed ? "default" : "outline"}
                       onClick={() => setUseProcessed(true)}
-                      className="w-full"
+                      className="flex-1"
                       data-testid="results-use-processed-images-toggle"
                     >
                       {useProcessed && <Check className="w-4 h-4 mr-2" />}
-                      Use These Photos
+                      BG Removed
                     </Button>
-                  </TabsContent>
-                  <TabsContent value="original" className="space-y-3">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {analysis.original_images.map((img, idx) => (
-                        <img
-                          key={idx}
-                          src={`${window.location.origin}${img}`}
-                          alt={`Original ${idx + 1}`}
-                          className="w-full aspect-square object-cover rounded-xl border border-slate-200"
-                        />
-                      ))}
-                    </div>
                     <Button
                       variant={!useProcessed ? "default" : "outline"}
                       onClick={() => setUseProcessed(false)}
-                      className="w-full"
+                      className="flex-1"
                     >
                       {!useProcessed && <Check className="w-4 h-4 mr-2" />}
-                      Use These Photos
+                      Originals
                     </Button>
-                  </TabsContent>
-                </Tabs>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
