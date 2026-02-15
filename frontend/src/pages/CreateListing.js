@@ -16,11 +16,12 @@ import { ArrowLeft, Upload, Loader2, Check, X, ExternalLink, AlertTriangle } fro
 const API = `${window.location.origin}/api`;
 
 const CONDITIONS = [
-  { value: 'NEW', label: 'New' },
-  { value: 'LIKE_NEW', label: 'Like New' },
-  { value: 'VERY_GOOD', label: 'Very Good' },
-  { value: 'GOOD', label: 'Good' },
-  { value: 'ACCEPTABLE', label: 'Acceptable' }
+  { value: 'NEW', label: 'New', desc: 'The item is brand new, unused, unopened' },
+  { value: 'NEW_OPEN_BOX', label: 'New - Open Box', desc: '' },
+  { value: 'CERTIFIED_REFURBISHED', label: 'Certified Refurbished', desc: '' },
+  { value: 'SELLER_REFURBISHED', label: 'Seller Refurbished', desc: '' },
+  { value: 'USED', label: 'Used', desc: '' },
+  { value: 'FOR_PARTS', label: 'For Parts or Not Working', desc: '' }
 ];
 
 export default function CreateListing({ user }) {
