@@ -569,7 +569,17 @@ Return as JSON with keys: title, description, features (array), category"""
             {"$set": {"status": "completed", "step": "Done", "progress": 100}}
         )
         
+        # Increment usage counter
+        await db.users.update_one(
+            {"user_id": user.user_id},
+            {"$inc": {"listings_analyzed": 1}}
+        )
+        
         # Convert paths to URLs
+        user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+        listings_used = user_doc.get("listings_analyzed", 0)
+        sub_status = user_doc.get("subscription_status", "free")
+        
         result = {
             "job_id": job_id,
             "title": analysis["title"],
@@ -580,7 +590,12 @@ Return as JSON with keys: title, description, features (array), category"""
             "category": analysis.get("category"),
             "features": analysis.get("features", []),
             "original_images": [f"/api/listing/image/{job_id}/original/{i}" for i in range(len(job["original_images"]))],
-            "processed_images": []
+            "processed_images": [],
+            "usage": {
+                "listings_analyzed": listings_used,
+                "limit": FREE_LISTING_LIMIT if sub_status == "free" else None,
+                "subscription_status": sub_status
+            }
         }
         
         return result
