@@ -1,14 +1,22 @@
 [
   {
-    "content": "Add /health endpoint at root app level (deployment checks GET /health, not /api/)",
-    "status": "completed"
+    "content": "Fix cookie settings: samesite='none', path='/', secure=True (per Emergent Auth playbook)",
+    "status": "in_progress"
   },
   {
-    "content": "Speed up backend startup - lazy load heavy imports (OpenAI, etc.) to reduce 6-minute boot time",
-    "status": "completed"
+    "content": "Fix auth redirect: should go to /dashboard not /auth/callback (per playbook)",
+    "status": "pending"
   },
   {
-    "content": "Verify fixes and test locally",
-    "status": "completed"
+    "content": "Fix routing: detect session_id synchronously in AppRouter (per playbook, prevents race conditions)",
+    "status": "pending"
+  },
+  {
+    "content": "Add auth session check on load to skip login if already authenticated",
+    "status": "pending"
+  },
+  {
+    "content": "Test the complete auth flow",
+    "status": "pending"
   }
 ]
