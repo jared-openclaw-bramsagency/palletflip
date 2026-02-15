@@ -477,8 +477,6 @@ async def get_stripe_config():
     """Return publishable key for frontend"""
     return {"publishable_key": STRIPE_PUBLISHABLE_KEY}
 
-from fastapi import Request
-
 @api_router.post("/webhook/stripe")
 async def stripe_webhook(request: Request):
     """Handle Stripe webhooks"""
