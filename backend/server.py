@@ -753,6 +753,21 @@ Return as JSON with keys: title, description, features (array), category"""
             {"$inc": {"listings_analyzed": 1}}
         )
         
+        # Save text-only listing history (no eBay data, no images — just user's content)
+        await db.listing_history.insert_one({
+            "history_id": str(uuid.uuid4()),
+            "user_id": user.user_id,
+            "job_id": job_id,
+            "title": analysis["title"],
+            "description": analysis["description"],
+            "condition": condition,
+            "category": analysis.get("category"),
+            "features": analysis.get("features", []),
+            "price_set": recommended_price,
+            "notes": notes,
+            "created_at": datetime.now(timezone.utc)
+        })
+        
         # Convert paths to URLs
         user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
         listings_used = user_doc.get("listings_analyzed", 0)
