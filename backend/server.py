@@ -423,16 +423,19 @@ async def analyze_listing(
             
             # Use OpenAI gpt-image-1 to remove background
             try:
-                bg_response = get_openai_client().images.generate(
+                bg_response = get_openai_client().images.edit(
                     model="gpt-image-1",
-                    prompt="Remove the background from this product image completely. Isolate the main product/object with sharp, clean edges and place it on a pure white background. Preserve all product details, textures, colors and lighting exactly as they are. Do not alter the product itself in any way.",
-                    input_images=[{"src": f"data:image/jpeg;base64,{b64_image}"}],
-                    n=1,
-                    size="1024x1024",
-                    response_format="b64_json",
-                    input_fidelity="high"
+                    image=open(orig_path, "rb"),
+                    prompt="Remove the background from this product image completely. Isolate the main product/object with sharp, clean edges and place it on a pure white background. Preserve all product details, textures, colors and lighting exactly as they are.",
+                    background="transparent",
+                    output_format="png",
+                    quality="high"
                 )
-                output_data = base64.b64decode(bg_response.data[0].b64_json)
+                # Download the result from URL
+                import httpx as _httpx
+                async with _httpx.AsyncClient() as _dl:
+                    img_resp = await _dl.get(bg_response.data[0].url)
+                    output_data = img_resp.content
             except Exception as bg_err:
                 logger.warning(f"Background removal failed for {orig_path}, using original: {str(bg_err)}")
                 output_data = input_data
