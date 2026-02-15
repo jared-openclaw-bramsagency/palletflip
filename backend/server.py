@@ -228,6 +228,8 @@ async def create_session(request: SessionRequest, response: Response):
             "name": user_data["name"],
             "picture": user_data.get("picture"),
             "ebay_connected": False,
+            "listings_analyzed": 0,
+            "subscription_status": "free",
             "created_at": datetime.now(timezone.utc)
         }
         await db.users.insert_one(user_doc)
