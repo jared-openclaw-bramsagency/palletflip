@@ -29,7 +29,7 @@ export default function CreateListing({ user }) {
   const [step, setStep] = useState(1); // 1: Upload, 2: Details, 3: Processing, 4: Review, 5: Success
   const [images, setImages] = useState([]);
   const [jobId, setJobId] = useState(null);
-  const [condition, setCondition] = useState('GOOD');
+  const [condition, setCondition] = useState('NEW');
   const [notes, setNotes] = useState('');
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
