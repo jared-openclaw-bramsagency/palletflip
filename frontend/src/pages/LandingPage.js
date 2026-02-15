@@ -21,9 +21,8 @@ export default function LandingPage() {
             List Pallets on eBay in
             <span className="block text-primary">60 Seconds</span>
           </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Snap photos, AI removes backgrounds + writes descriptions + finds pricing. 
-            Post to eBay instantly.
+          <p className="text-base sm:text-xl text-muted-foreground max-w-md sm:max-w-2xl mx-auto mb-8 px-2">
+            Snap photos. AI writes descriptions, finds pricing, and removes backgrounds. Post to eBay instantly.
           </p>
         </div>
       </div>
