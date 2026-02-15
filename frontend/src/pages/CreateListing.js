@@ -356,6 +356,15 @@ export default function CreateListing({ user }) {
                     onChange={(e) => setPrice(parseFloat(e.target.value))}
                   />
                 </div>
+
+                <div>
+                  <Label>Condition</Label>
+                  <div className="mt-1">
+                    <Badge variant="outline" className="text-sm px-3 py-1" data-testid="listing-condition-display">
+                      {CONDITIONS.find(c => c.value === condition)?.label || condition}
+                    </Badge>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
