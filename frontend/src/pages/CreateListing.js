@@ -441,6 +441,43 @@ export default function CreateListing({ user }) {
                     </p>
                   )}
                 </div>
+
+                {analysis.pricing_data.sample_items && analysis.pricing_data.sample_items.length > 0 && (
+                  <div className="mt-4" data-testid="comparable-items-list">
+                    <p className="text-sm font-semibold text-slate-700 mb-2">Comparable Listings — verify these are a match:</p>
+                    <div className="space-y-2">
+                      {analysis.pricing_data.sample_items.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-sm">
+                          <div className="flex-1 min-w-0 mr-2">
+                            <p className="truncate text-slate-700">{item.title}</p>
+                            <p className="text-xs text-muted-foreground">{item.condition}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-semibold">${item.price}</span>
+                            {item.url && (
+                              <a
+                                href={item.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:text-primary/80 transition-colors"
+                                data-testid={`comparable-item-link-${idx}`}
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200/70" data-testid="shipping-disclaimer">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-800">
+                    Recommended price assumes free shipping. Verify your shipping costs before listing to avoid losses. Factor in packaging, weight, and destination when setting your final price.
+                  </p>
+                </div>
               </CardContent>
             </Card>
 
