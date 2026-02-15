@@ -418,9 +418,6 @@ async def analyze_listing(
             with open(orig_path, 'rb') as f:
                 input_data = f.read()
             
-            # Encode image to base64
-            b64_image = base64.b64encode(input_data).decode('utf-8')
-            
             # Use OpenAI gpt-image-1 to remove background
             try:
                 bg_response = get_openai_client().images.edit(
