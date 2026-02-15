@@ -11,7 +11,7 @@
 ✅ Already configured in application .env file
 
 **Development RuName (if needed for testing):** `BRAMS_Agency-BRAMSAge-Pallet-rwscmuvx`
-**Dev Redirect URI:** `https://emergency-fix-8.preview.emergentagent.com/api/ebay/callback`
+**Dev Redirect URI:** `https://flipper-hub-2.preview.emergentagent.com/api/ebay/callback`
 
 ### 2. Environment Variables for Production
 

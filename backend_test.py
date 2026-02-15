@@ -377,7 +377,7 @@ class PalletFlipAPITester:
 
 def main():
     # Get backend URL from environment
-    backend_url = os.getenv('REACT_APP_BACKEND_URL', 'https://emergency-fix-8.preview.emergentagent.com')
+    backend_url = os.getenv('REACT_APP_BACKEND_URL', 'https://flipper-hub-2.preview.emergentagent.com')
     
     if len(sys.argv) > 1:
         backend_url = sys.argv[1]
