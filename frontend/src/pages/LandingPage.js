@@ -8,8 +8,8 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   const handleGoogleSignIn = () => {
-    // Redirect to dedicated callback route
-    const redirectUrl = window.location.origin + '/auth/callback';
+    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    const redirectUrl = window.location.origin + '/dashboard';
     window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
   };
 
