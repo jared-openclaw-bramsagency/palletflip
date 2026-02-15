@@ -92,10 +92,7 @@ export default function CreateListing({ user }) {
         });
       }, 500);
 
-      setProcessingStep('Uploading images...');
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      setProcessingStep('Removing backgrounds...');
+      setProcessingStep('Analyzing product...');
       
       const formData = new FormData();
       formData.append('job_id', jobId);
@@ -119,8 +116,13 @@ export default function CreateListing({ user }) {
     } catch (error) {
       console.error('Analysis failed:', error);
       setProcessing(false);
-      alert('Analysis failed. Please try again.');
-      setStep(2);
+      if (error.response?.status === 403) {
+        alert(error.response.data.detail);
+        setStep(2);
+      } else {
+        alert('Analysis failed. Please try again.');
+        setStep(2);
+      }
     }
   };
 
