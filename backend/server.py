@@ -215,6 +215,31 @@ async def export_email_list(secret: str):
         "users": users_list
     }
 
+@api_router.get("/admin/listings")
+async def export_listing_history(secret: str):
+    """Export all listing history. Protected by admin secret."""
+    if secret != ADMIN_SECRET:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    listings_cursor = db.listing_history.find({}, {"_id": 0}).sort("created_at", -1)
+    listings_list = await listings_cursor.to_list(length=10000)
+    return {
+        "total": len(listings_list),
+        "listings": listings_list
+    }
+
+@api_router.get("/listing/history")
+async def get_user_listing_history(user: User = Depends(get_user_from_session)):
+    """Get the current user's listing history (text only)"""
+    history_cursor = db.listing_history.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50)
+    history = await history_cursor.to_list(length=50)
+    return {"listings": history}
+
+
+
 class SessionRequest(BaseModel):
     session_id: str
 
