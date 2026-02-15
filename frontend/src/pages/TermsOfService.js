@@ -115,7 +115,7 @@ export default function TermsOfService() {
           <section>
             <h2 className="text-lg font-semibold text-slate-900 mb-2">14. Contact Us</h2>
             <p>If you have questions about these Terms of Service, contact us at:</p>
-            <p className="mt-1"><strong>Email:</strong> support@palletflipapp.com</p>
+            <p className="mt-1"><strong>Email:</strong> sales@bramsagency.com</p>
           </section>
         </div>
       </div>
