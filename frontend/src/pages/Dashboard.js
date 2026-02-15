@@ -100,9 +100,13 @@ export default function Dashboard({ user }) {
                 </span>
               </div>
               {(user.listings_analyzed || 0) >= 2 && (
-                <p className="text-xs text-red-600 mt-2">
-                  Free listings used. Subscribe for $5/mo + $0.20/listing to continue.
-                </p>
+                <Button
+                  variant="link"
+                  className="text-xs text-red-600 p-0 h-auto mt-2"
+                  onClick={() => navigate('/settings')}
+                >
+                  Subscribe for $5/mo + $0.20/listing to continue →
+                </Button>
               )}
             </CardContent>
           </Card>
