@@ -9,6 +9,7 @@ export default function AuthCallback() {
   const hasProcessed = useRef(false);
 
   useEffect(() => {
+    // useRef prevents double-processing under StrictMode
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
@@ -16,10 +17,10 @@ export default function AuthCallback() {
       try {
         const hash = window.location.hash;
         console.log('AuthCallback: Processing hash:', hash);
-        
+
         if (!hash.includes('session_id=')) {
           console.log('AuthCallback: No session_id found, redirecting to dashboard');
-          navigate('/dashboard');
+          navigate('/dashboard', { replace: true });
           return;
         }
 
@@ -34,8 +35,9 @@ export default function AuthCallback() {
         );
 
         console.log('AuthCallback: Session created successfully:', response.data);
-        
-        // Navigate to dashboard with user data
+
+        // Clear the hash from URL and navigate to dashboard with user data
+        window.history.replaceState(null, '', window.location.pathname);
         navigate('/dashboard', { state: { user: response.data }, replace: true });
       } catch (error) {
         console.error('AuthCallback: Auth error:', error);
@@ -48,7 +50,7 @@ export default function AuthCallback() {
   }, [navigate]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen" data-testid="auth-callback-loading">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
         <p className="text-muted-foreground">Signing you in...</p>
