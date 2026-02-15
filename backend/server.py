@@ -553,7 +553,8 @@ Return as JSON with keys: title, description, features (array), category"""
                     {
                         "title": item.get("title", "")[:50],
                         "price": item.get("price", {}).get("value"),
-                        "condition": item.get("condition", "")
+                        "condition": item.get("condition", ""),
+                        "url": item.get("itemWebUrl", "")
                     }
                     for item in items[:5]
                 ]
