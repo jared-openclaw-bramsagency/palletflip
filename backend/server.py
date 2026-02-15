@@ -102,7 +102,7 @@ class ListingDraft(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 # Helper functions
-async def get_user_from_session(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = None):
+async def get_user_from_session(session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
     """Get user from session token (cookie first, then Authorization header fallback)"""
     if not session_token and authorization:
         # Fallback to Authorization header
