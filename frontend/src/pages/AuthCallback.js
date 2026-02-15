@@ -15,23 +15,31 @@ export default function AuthCallback() {
     const processSession = async () => {
       try {
         const hash = window.location.hash;
+        console.log('AuthCallback: Processing hash:', hash);
+        
         if (!hash.includes('session_id=')) {
+          console.log('AuthCallback: No session_id found, redirecting to dashboard');
           navigate('/dashboard');
           return;
         }
 
         const sessionId = hash.split('session_id=')[1].split('&')[0];
+        console.log('AuthCallback: Extracted session_id:', sessionId.substring(0, 20) + '...');
 
+        console.log('AuthCallback: Calling backend to create session...');
         const response = await axios.post(
           `${API}/auth/session`,
           { session_id: sessionId },
           { withCredentials: true }
         );
 
+        console.log('AuthCallback: Session created successfully:', response.data);
+        
         // Navigate to dashboard with user data
         navigate('/dashboard', { state: { user: response.data }, replace: true });
       } catch (error) {
-        console.error('Auth error:', error);
+        console.error('AuthCallback: Auth error:', error);
+        console.error('AuthCallback: Error details:', error.response?.data);
         navigate('/', { replace: true });
       }
     };
