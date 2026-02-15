@@ -15,7 +15,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="hero-wash min-h-[40vh] flex items-center justify-center pt-16">
+      <div className="hero-wash min-h-[35vh] sm:min-h-[40vh] flex items-center justify-center pt-12 sm:pt-16">
         <div className="container max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-4">
             List Pallets on eBay in
