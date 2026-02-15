@@ -171,14 +171,21 @@ class SessionRequest(BaseModel):
 @api_router.post("/auth/session")
 async def create_session(request: SessionRequest, response: Response):
     """Exchange session_id for user data and create session"""
+    logger.info(f"Creating session for session_id: {request.session_id[:20]}...")
+    
     # Call Emergent Auth API
     async with httpx.AsyncClient() as client:
-        auth_response = await client.get(
-            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
-            headers={"X-Session-ID": request.session_id}
-        )
-        auth_response.raise_for_status()
-        user_data = auth_response.json()
+        try:
+            auth_response = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": request.session_id}
+            )
+            auth_response.raise_for_status()
+            user_data = auth_response.json()
+            logger.info(f"Got user data from Emergent: {user_data.get('email')}")
+        except Exception as e:
+            logger.error(f"Failed to get session data from Emergent: {str(e)}")
+            raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
     
     # Create or update user
     user_id = f"user_{uuid.uuid4().hex[:12]}"
@@ -224,12 +231,13 @@ async def create_session(request: SessionRequest, response: Response):
         key="session_token",
         value=session_token,
         httponly=True,
-        secure=False,  # Set to True in production
+        secure=False,  # Set to True in production with HTTPS
         samesite="lax",
         max_age=7*24*60*60
     )
     
     user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    logger.info(f"Session created successfully for user: {user['email']}")
     return user
 
 @api_router.post("/auth/logout")
