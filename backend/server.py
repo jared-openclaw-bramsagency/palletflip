@@ -460,7 +460,7 @@ User says condition is: {condition}
 Return as JSON with keys: title, description, features (array), category"""
         
         try:
-            response = openai_client.chat.completions.create(
+            response = get_openai_client().chat.completions.create(
                 model="gpt-4o",
                 messages=[
                     {
