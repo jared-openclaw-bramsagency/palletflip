@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pallet Flipper Lister</string>
+    <string name="title_activity_main">Pallet Flipper Lister</string>
+    <string name="package_name">com.palletflipperlister.app</string>
+    <string name="custom_url_scheme">com.palletflipperlister.app</string>
+</resources>
