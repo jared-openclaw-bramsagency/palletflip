@@ -428,11 +428,15 @@ async def analyze_listing(
                     output_format="png",
                     quality="high"
                 )
-                # Download the result from URL
-                import httpx as _httpx
-                async with _httpx.AsyncClient() as _dl:
-                    img_resp = await _dl.get(bg_response.data[0].url)
-                    output_data = img_resp.content
+                result = bg_response.data[0]
+                if result.b64_json:
+                    output_data = base64.b64decode(result.b64_json)
+                elif result.url:
+                    async with httpx.AsyncClient() as _dl:
+                        img_resp = await _dl.get(result.url)
+                        output_data = img_resp.content
+                else:
+                    raise ValueError("No image data in response")
             except Exception as bg_err:
                 logger.warning(f"Background removal failed for {orig_path}, using original: {str(bg_err)}")
                 output_data = input_data
