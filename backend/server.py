@@ -238,7 +238,7 @@ async def create_session(request: SessionRequest, response: Response):
         key="session_token",
         value=session_token,
         httponly=True,
-        secure=False,  # Set to True in production with HTTPS
+        secure=True,
         samesite="lax",
         max_age=7*24*60*60
     )
