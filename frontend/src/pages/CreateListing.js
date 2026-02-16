@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
@@ -41,14 +41,29 @@ export default function CreateListing({ user }) {
   const [price, setPrice] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [listingUrl, setListingUrl] = useState('');
+  const cameraInputRef = useRef(null);
 
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length < 2 || files.length > 6) {
+  const normalizeSelectedImages = (files) => {
+    if (files.length > 6) {
       alert('Please upload 2-6 images');
       return;
     }
     setImages(files);
+  };
+
+  const handleImageUpload = (e) => {
+    const files = Array.from(e.target.files || []);
+    normalizeSelectedImages(files);
+    e.target.value = '';
+  };
+
+  const handleCameraCapture = (e) => {
+    const captured = Array.from(e.target.files || []);
+    if (!captured.length) return;
+
+    const updatedFiles = [...images, ...captured];
+    normalizeSelectedImages(updatedFiles);
+    e.target.value = '';
   };
 
   const handleRemoveImage = (index) => {
@@ -82,10 +97,11 @@ export default function CreateListing({ user }) {
     setStep(3);
     setProcessing(true);
     setProgress(0);
+    let progressInterval;
 
     try {
       // Simulate progress
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => {
           if (prev < 90) return prev + 10;
           return prev;
@@ -93,7 +109,7 @@ export default function CreateListing({ user }) {
       }, 500);
 
       setProcessingStep('Analyzing product...');
-      
+
       const formData = new FormData();
       formData.append('job_id', jobId);
       formData.append('condition', condition);
@@ -103,26 +119,24 @@ export default function CreateListing({ user }) {
         withCredentials: true
       });
 
-      clearInterval(progressInterval);
       setProgress(100);
-      
+
       setAnalysis(response.data);
       setTitle(response.data.title);
       setDescription(response.data.description);
       setPrice(response.data.price);
-      
-      setProcessing(false);
       setStep(4);
     } catch (error) {
       console.error('Analysis failed:', error);
-      setProcessing(false);
       if (error.response?.status === 403) {
         alert(error.response.data.detail);
-        setStep(2);
       } else {
         alert('Analysis failed. Please try again.');
-        setStep(2);
       }
+      setStep(2);
+    } finally {
+      if (progressInterval) clearInterval(progressInterval);
+      setProcessing(false);
     }
   };
 
@@ -200,19 +214,37 @@ export default function CreateListing({ user }) {
             <CardContent className="space-y-4">
               <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center">
                 <Upload className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-                <Label htmlFor="photo-upload" className="cursor-pointer">
-                  <span className="text-primary font-semibold">Click to upload</span>
-                  <span className="text-muted-foreground"> or drag and drop</span>
-                  <Input
-                    id="photo-upload"
-                    data-testid="listing-photo-file-input"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={handleImageUpload}
-                  />
-                </Label>
+                <div className="flex flex-col items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => cameraInputRef.current?.click()}
+                    data-testid="listing-camera-button"
+                  >
+                    Take Photo
+                  </Button>
+                  <Label htmlFor="photo-upload" className="cursor-pointer">
+                    <span className="text-primary font-semibold">Click to upload</span>
+                    <span className="text-muted-foreground"> or drag and drop</span>
+                  </Label>
+                </div>
+                <Input
+                  id="photo-upload"
+                  data-testid="listing-photo-file-input"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
+                <Input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={handleCameraCapture}
+                />
                 <p className="text-xs text-muted-foreground mt-2">PNG, JPG up to 10MB (2-6 images)</p>
               </div>
 
